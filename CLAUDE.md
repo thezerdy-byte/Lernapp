@@ -34,3 +34,7 @@ Jede Aufgabe gehört genau einem von **drei Kompetenzniveaus** (Anforderungsbere
 ## Ausnahmen
 
 - `mathe/kopfrechnen` und `mathe/kopfrechenfussball` bleiben bewusst so, wie sie sind (offene Stufenwahl, altes Design). Auf ausdrückliche Anweisung der Lehrkraft nicht ändern. Die Regeln oben gelten nur für neue Apps.
+
+## Private Apps
+
+- Apps, die aus Datenschutzgründen nicht öffentlich sein dürfen (z. B. mit Klassenlisten oder Namen), liegen in `Privat/<app>/index.html`. Der Ordner steht in `.gitignore` und wird **nie** committet oder gepusht. Sie laufen nur lokal (Datei im Browser öffnen). Dort bleibt alles im Browser des Geräts. Aktuell: `Privat/adventskalender`.
