@@ -26,6 +26,8 @@ Jedes Thema hat drei Aufgaben: 1 Grafik oder Bild untersuchen (Niveau 2), 2 zwei
 
 ## Bilder
 
+- `menschenrechte.jpg`: Erklärung der Menschen- und Bürgerrechte 1789, Gemälde von Le Barbier (gemeinfrei), bei A und im Zeitstrahl (Verfassung).
+- `krieg.jpg`: Schlacht bei Aldenhoven 1793, Aquarell von P. J. N. Geiger (gemeinfrei), bei A und im Zeitstrahl (Krieg).
 - `hinrichtung.jpg`: Hinrichtung Ludwigs XVI., Stich 1793 (gemeinfrei), aus der Buchseite ausgeschnitten.
 - `revolutionsausschuss.jpg`: Angeklagter vor dem Revolutionsausschuss, zeitgenössischer Stich (gemeinfrei), aus der Buchseite ausgeschnitten.
 - Leitfiguren und Icons wie im 1789-Puzzle.

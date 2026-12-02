@@ -442,7 +442,7 @@ const CONTENT = {
   zeitstrahl: {
     titel: "Zeitstrahl 1791–1794",
     daten: ["1791", "1792", "21. Januar 1793", "1793–1794"],
-    bilder: ["bilder/icon-schriftrolle.png", "bilder/icon-fackel.png", "bilder/hinrichtung.jpg", "bilder/revolutionsausschuss.jpg"],   // kleine Bilder im Zeitstrahl der Übersicht (gleiche Reihenfolge wie ereignisse)
+    bilder: ["bilder/menschenrechte.jpg", "bilder/krieg.jpg", "bilder/hinrichtung.jpg", "bilder/revolutionsausschuss.jpg"],   // kleine Bilder im Zeitstrahl der Übersicht (gleiche Reihenfolge wie ereignisse)
     ereignisse: ["Frankreich bekommt eine Verfassung.", "Krieg gegen die Könige Europas", "Hinrichtung des Königs: Frankreich ist eine Republik.", "Schreckensherrschaft der Jakobiner"],
     folgen: [
       { frage: "Was folgte aus der Verfassung?", options: ["Der König verlor einen großen Teil seiner Macht und versuchte zu fliehen.", "Der König bekam mehr Macht als vorher.", "Die Revolution war sofort zu Ende."], correct: 0 },
@@ -461,12 +461,13 @@ const CONTENT = {
   rollen: {
     A: { name: "Revolution und Krieg", gruppe: "Krieg", icon: "bilder/icon-fackel.png", figur: "Jacques, Bauer und Freiwilliger", figurBild: "bilder/figur-jacques.jpg",
       bisher: "1789 hat sich der Dritte Stand gewehrt: Ballhausschwur, Sturm auf die Bastille, Aufstände auf dem Land. Die Bauern sind frei, und alle Stände müssen Steuern zahlen.",
-      bilder: [],
+      bilder: [{ src: "bilder/menschenrechte.jpg", titel: "[1] Erklärung der Menschen- und Bürgerrechte von 1789. Sie wurde der Verfassung von 1791 vorangestellt. Gemälde von Jean-Jacques-François Le Barbier", alt: "Gemälde: Eine große Tafel mit vielen Artikeln, darüber zwei Frauenfiguren. Die linke hält eine zerbrochene Kette." },
+        { src: "bilder/krieg.jpg", titel: "[2] Schlacht bei Aldenhoven 1793: Österreichische Truppen kämpfen gegen Frankreich. Aquarell von Peter Johann Nepomuk Geiger, 19. Jahrhundert", alt: "Aquarell: Reiter und Soldaten mit Fahnen auf einem Schlachtfeld, im Hintergrund Rauch und Windmühlen, vorne liegen Verletzte." }],
       begriffe: ["Verfassung", "konstitutionelle Monarchie", "konstitutionellen Monarchie", "absoluten Königen", "Krieg", "freiwillig", "Freiwilligen"],
       woerter: [{ w: "Verfassung", e: "die wichtigsten Regeln eines Staates; sie gelten auch für den König" },
         { w: "konstitutionelle Monarchie", e: "Es gibt noch einen König, aber eine Verfassung schränkt seine Macht ein." },
         { w: "absoluter König", e: "König, der ganz allein bestimmt und von niemandem kontrolliert wird" }],
-      texte: [{ titel: "[1] So könnte Jacques erzählt haben", zeilen: [
+      texte: [{ titel: "[3] So könnte Jacques erzählt haben", zeilen: [
         "Ich bin Jacques. Seit dem 4. August 1789 bin ich ein freier Bauer.",
         "1791 bekam Frankreich eine Verfassung. Sie begrenzt die Macht des Königs.",
         "Der König darf keine Gesetze mehr machen und keine Urteile mehr fällen. Die Gesetze macht jetzt die Nationalversammlung.",
