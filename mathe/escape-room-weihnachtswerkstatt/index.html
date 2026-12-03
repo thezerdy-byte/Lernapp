@@ -248,6 +248,9 @@ const ROOMS = [
       options: [['18,00 €', 1], ['9,00 €', 9], ['6,00 €', 6]] } }
 ];
 
+/* Wertetabellen: die gesuchten Felder ergeben sich aus den Zeilen (alle mit Lösungszahl) */
+ROOMS.forEach(R => R.tasks.forEach(t => { if (t.type === 'table') t.fields = t.rows.filter(r => r[1] !== null).map(r => ({ ans: r[1] })); }));
+
 /* ===================== Zustand ===================== */
 const KEY = 'weihnachtswerkstatt-v1';
 const startStufe = (() => { const p = new URLSearchParams(location.search).get('stufe'); return ['1', '2', '3'].includes(p) ? +p : null; })();
@@ -491,7 +494,7 @@ function showFinalQ(r, fromLock) {
     <p class="task">${F.q}</p><div class="col">${F.options.map((o, i) => `<button class="pick" data-f="${i}">${o[0]}</button>`).join('')}</div></div>`);
   $('#back').onclick = fromLock ? showLock : showRooms;
   $$('[data-f]').forEach(b => b.onclick = () => {
-    S.digits[r] = F.options[+b.dataset.f][1]; S.wheels[r] = S.digits[r]; save(); header();
+    S.digits[r] = F.options[+b.dataset.f][1]; save(); header();
     const last = S.digits.every(d => d !== null) && S.solved === 12;
     view(`<div class="card center"><h2>Eure Ziffer für Raum ${r + 1}:</h2><div class="big">${S.digits[r]}</div><p>Die Ziffer ist im Code-Feld gespeichert.</p>
       <div class="actions" style="justify-content:center"><button class="ghost" id="rooms">Zu den Räumen</button>${last ? '<button id="lock">Zum Zahlenschloss 🔒</button>' : ''}</div></div>`);
@@ -591,8 +594,7 @@ function runSelfTest() {
     ROOMS.forEach((R, r) => {
       R.tasks.forEach((t, i) => {
         showTask(r, i);
-        const fields = () => { $$('#body input[data-i]').forEach(x => fill(`#body input[data-i="${x.dataset.i}"]`, de2(t.fields ? t.fields[+x.dataset.i].ans : t.rows.filter(q => q[1] !== null)[+x.dataset.i][1]))); if (t.ops) t.ops.forEach((o, k) => fill(`[data-op="${k}"]`, (o[0] === ':' ? ': ' : '· ') + o[1])); $('#check').click(); };
-        if (t.type === 'table') { t.fields = t.rows.filter(q => q[1] !== null).map(q => ({ ans: q[1] })); }
+        const fields = () => { $$('#body input[data-i]').forEach(x => fill(`#body input[data-i="${x.dataset.i}"]`, de2(t.fields[+x.dataset.i].ans))); if (t.ops) t.ops.forEach((o, k) => fill(`[data-op="${k}"]`, (o[0] === ':' ? ': ' : '· ') + o[1])); $('#check').click(); };
         if (t.type === 'yesno') { t.items.forEach((it, k) => $(`[data-yn="${k}"][data-v="${it[1]}"]`).click()); $('#check').click(); }
         else if (t.type === 'choice') $(`[data-pick="${t.options.findIndex(o => o[1] === true)}"]`).click();
         else if (t.type === 'numsentence') { fields(); $(`[data-pick="${t.sentences.findIndex(s => s[1])}"]`).click(); }
@@ -605,7 +607,7 @@ function runSelfTest() {
       showFinalQ(r); $(`[data-f="${R.final.options.findIndex(o => o[1] === CODE[r])}"]`).click();
       check('Schlussfrage Raum ' + (r + 1), S.digits[r] === CODE[r]);
     });
-    showLock(); $('#open').click(); check('Zahlenschloss', S.done);
+    showLock(); CODE.forEach((d, i) => { for (let k = 0; k < d; k++) $(`[data-w="${i}"][data-d="1"]`).click(); }); $('#open').click(); check('Zahlenschloss', S.done);
   } catch (e) { errors.push('Abbruch: ' + e.message); }
   testing = false; S = Object.assign(fresh(), JSON.parse(backup)); S.started ? showRooms() : showIntro();
   const result = errors.length ? 'FEHLER: ' + errors.join(', ') : 'Selbsttest bestanden: 12 Aufgaben, 4 Schlussfragen, Zahlenschloss, Eingabeformate.';
