@@ -1,0 +1,973 @@
+<!doctype html>
+<html lang="de-DE">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Verfassung 1919">
+<meta name="format-detection" content="telephone=no">
+<title>Die Verfassung von 1919</title>
+<style>
+  /* Farben der Sequenz „Weimarer Republik“ (PowerPoint-Vorlage) */
+  :root {
+    --schwarz: #1C1C1C; --rot: #B7352D; --gold: #C9A227; --creme: #F6EED8; --linie: #D8CFB8; --text: #1F1F1F; --grau: #5A5A5A;
+    --hellgold: #FBF4DC; --hellrot: #F7E3E1;
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body { margin: 0; background: #fff; color: var(--text); font-family: "Century Gothic", "Avenir", "Futura", sans-serif; font-size: 17px; line-height: 1.45; }
+  button { font: inherit; color: inherit; touch-action: manipulation; }
+  .streifen { position: fixed; left: 0; top: 0; bottom: 0; width: 10px; background: linear-gradient(var(--schwarz) 0 33.3%, var(--rot) 33.3% 66.6%, var(--gold) 66.6%); z-index: 5; }
+  #app { max-width: 1180px; margin: 0 auto; padding: 14px max(22px, env(safe-area-inset-right)) 24px max(30px, env(safe-area-inset-left)); }
+  h1, h2, h3, h4 { margin: 0 0 8px; line-height: 1.2; color: var(--schwarz); }
+  h1 { font-size: 1.9rem; } h2 { font-size: 1.35rem; } h3 { font-size: 1.1rem; }
+  p { margin: 0 0 10px; }
+  b.op { font-weight: 700; }
+  .muted { color: var(--grau); }
+
+  /* Kopf */
+  .kopf { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 10px; }
+  .eyebrow { color: var(--gold); font-weight: 700; font-size: .78rem; letter-spacing: .16em; text-transform: uppercase; margin: 0; }
+  .thema { background: var(--creme); border-left: 6px solid var(--rot); padding: 8px 14px; font-weight: 700; margin-bottom: 12px; }
+  .thema span { font-weight: 400; }
+  .btn { border: 2px solid var(--schwarz); background: #fff; border-radius: 999px; min-height: 44px; padding: 8px 18px; font-weight: 700; cursor: pointer; }
+  .btn.primary { background: var(--schwarz); color: #fff; }
+  .btn.rot { background: var(--rot); border-color: var(--rot); color: #fff; }
+  .btn.klein { min-height: 38px; padding: 5px 14px; font-size: .9rem; }
+  .btn:disabled { opacity: .4; cursor: default; }
+  .btn.an { background: var(--rot); border-color: var(--rot); color: #fff; }
+
+  /* Fortschrittsleiste */
+  .navi { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; margin-bottom: 16px; }
+  .navi button { border: 2px solid var(--linie); background: #fff; border-radius: 10px; padding: 6px 4px; min-height: 58px; cursor: pointer; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; font-size: .78rem; line-height: 1.15; text-align: center; }
+  .navi .nr { width: 26px; height: 26px; border-radius: 50%; background: var(--schwarz); color: #fff; display: grid; place-items: center; font-weight: 700; font-size: .85rem; }
+  .navi button.akt { border-color: var(--schwarz); background: var(--creme); }
+  .navi button.ok .nr { background: var(--gold); }
+  .navi button.bonus .nr { background: var(--rot); }
+
+  /* Karten */
+  .karte { background: #fff; border: 2px solid var(--linie); border-radius: 12px; padding: 16px 18px; margin-bottom: 14px; }
+  .karte.creme { background: var(--creme); }
+  .karte.ok { border-color: var(--gold); box-shadow: 0 0 0 2px var(--gold) inset; }
+  .stkopf { display: flex; gap: 14px; align-items: center; margin-bottom: 12px; }
+  .stkopf .kreis { flex: none; width: 46px; height: 46px; border-radius: 50%; background: var(--schwarz); color: #fff; display: grid; place-items: center; font-weight: 700; font-size: 1.25rem; }
+  .stkopf .kreis.bonus { background: var(--rot); }
+  .stkopf h1 { margin: 0; }
+  .buch { display: inline-block; background: var(--gold); color: #fff; font-weight: 700; font-size: .72rem; letter-spacing: .1em; text-transform: uppercase; border-radius: 4px; padding: 3px 8px; vertical-align: middle; }
+  .auftrag { font-size: 1.05rem; margin-bottom: 10px; }
+  .teil { display: flex; align-items: baseline; gap: 10px; margin: 2px 0 8px; }
+  .teil .tn { flex: none; width: 26px; height: 26px; border-radius: 50%; border: 2px solid var(--schwarz); display: grid; place-items: center; font-weight: 700; font-size: .85rem; }
+  .info { background: var(--creme); border-left: 6px solid var(--gold); border-radius: 8px; padding: 10px 14px; }
+  .erledigt { color: #8A6D0F; font-weight: 700; }
+
+  /* Rückmeldungen */
+  .msg { border-radius: 8px; padding: 8px 12px; margin: 8px 0 0; font-size: .98rem; }
+  .msg.ok { background: var(--hellgold); border: 2px solid var(--gold); }
+  .msg.hilfe { background: #F4F1EA; border: 2px solid var(--linie); }
+  .tipp { margin-top: 8px; }
+  .tipp p { background: var(--creme); border-radius: 8px; padding: 8px 12px; margin: 6px 0 0; }
+
+  /* Ziehen und Ablegen */
+  .bank { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0; min-height: 46px; }
+  .chip { border: 2px solid var(--schwarz); background: #fff; border-radius: 999px; padding: 7px 14px; min-height: 44px; font-weight: 700; cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none; max-width: 100%; white-space: normal; text-align: left; }
+  .chip.wahl { background: var(--schwarz); color: #fff; }
+  .chip.unterwegs { opacity: .35; }
+  .chip.klick { touch-action: manipulation; cursor: pointer; }
+  .chip.karte-chip { border-radius: 10px; font-weight: 400; }
+  .ghost { position: fixed; z-index: 100; pointer-events: none; opacity: .92; box-shadow: 0 8px 20px rgba(0,0,0,.25); transform: rotate(-2deg); }
+  [data-ziel].drueber { outline: 3px dashed var(--gold); outline-offset: 2px; }
+  .ziel-hinweis [data-ziel] { cursor: pointer; }
+
+  /* Station 1 */
+  .felder3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+  .feld { border: 2px dashed var(--linie); border-radius: 10px; padding: 10px; min-height: 92px; display: flex; flex-direction: column; justify-content: space-between; gap: 6px; background: #fff; }
+  .feld .fn { font-weight: 700; }
+  .feld .fb { font-size: .85rem; color: var(--grau); }
+  .feld .drin { border: 2px solid var(--gold); background: var(--hellgold); border-radius: 999px; padding: 6px 12px; font-weight: 700; text-align: center; }
+  .feld.voll { border-style: solid; border-color: var(--gold); }
+  .lt p { font-size: 1.08rem; line-height: 2.3; margin: 0 0 4px; }
+  .luecke { display: inline-block; min-width: 150px; min-height: 36px; border-bottom: 3px solid var(--schwarz); background: #FAF7EF; border-radius: 6px 6px 0 0; padding: 0 10px; text-align: center; vertical-align: middle; line-height: 34px; color: var(--grau); cursor: pointer; }
+  .luecke.voll { border: 2px solid var(--gold); background: var(--hellgold); color: var(--text); font-weight: 700; border-radius: 6px; }
+
+  /* Verfassungsschema */
+  .schema { position: relative; width: 100%; aspect-ratio: 1000 / 640; container-type: inline-size; user-select: none; -webkit-user-select: none; }
+  .schema .spalte { position: absolute; background: #FBF8F0; border: 2px solid var(--linie); border-radius: 8px; }
+  .schema .spalte-kopf { padding: .6cqw 1cqw; font-size: 1.75cqw; line-height: 1.2; }
+  .schema .spalte-kopf span { color: var(--grau); font-size: 1.35cqw; }
+  .schema .spalte-zahl { position: absolute; right: 1cqw; bottom: .8cqw; font-size: 1.4cqw; color: var(--grau); }
+  .schema .slot { position: absolute; border: 2px dashed #C9BFA4; border-radius: 6px; pointer-events: none; }
+  .schema .kasten { position: absolute; border: 2px solid var(--schwarz); background: #fff; border-radius: 6px; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: .3cqw .6cqw; cursor: default; transition: background .2s, opacity .2s; }
+  .schema .kasten b { font-size: 1.8cqw; line-height: 1.1; }
+  .schema .kasten small { font-size: 1.3cqw; line-height: 1.15; color: var(--grau); }
+  .schema .kasten.praesident { background: var(--schwarz); color: #fff; } .schema .kasten.praesident small { color: #E8E2D2; }
+  .schema .kasten.volk { background: var(--gold); border-color: var(--gold); flex-direction: row; gap: 1cqw; }
+  .schema .kasten.volk small { color: var(--text); font-size: 1.6cqw; }
+  .schema .kasten.fest { background: var(--creme); border-color: var(--linie); }
+  .schema .kasten.klickbar { cursor: pointer; }
+  .schema .kasten.start { box-shadow: 0 0 0 .5cqw var(--gold); }
+  .schema .kasten.puls { animation: puls 1.4s ease-in-out infinite; }
+  @keyframes puls { 0%, 100% { box-shadow: 0 0 0 0 rgba(201,162,39,.9); } 50% { box-shadow: 0 0 0 .8cqw rgba(201,162,39,0); } }
+  .schema .kasten.gewaehlt { box-shadow: 0 0 0 .5cqw var(--gold); }
+  .schema .volkziel { position: absolute; border: 2px dashed #C9BFA4; border-radius: 8px; display: grid; place-items: center; color: var(--grau); font-size: 1.5cqw; }
+  .schema svg { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; overflow: visible; }
+  .schema .punkte { position: absolute; right: -1cqw; top: -1.4cqw; width: 3.4cqw; height: 3.4cqw; border-radius: 50%; background: var(--rot); color: #fff; font-weight: 700; font-size: 1.8cqw; display: grid; place-items: center; border: 2px solid #fff; }
+  .schema.notfall .kasten.praesident { background: var(--rot); border-color: var(--rot); box-shadow: 0 0 2cqw var(--rot); }
+  .schema.notfall .kasten.reichstag { opacity: .3; }
+  .schema-rahmen { border: 2px solid var(--linie); border-radius: 12px; padding: 10px; background: #fff; }
+  .banner { background: var(--rot); color: #fff; font-weight: 700; border-radius: 8px; padding: 8px 12px; margin-bottom: 8px; }
+  .grundrechte { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; margin-top: 8px; }
+  .grundrechte div { border: 2px solid var(--linie); border-radius: 8px; padding: 6px 8px; font-size: .85rem; background: #fff; }
+  .grundrechte div.zu { background: #EEE; color: var(--grau); border-color: var(--rot); }
+  .schalter { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0; }
+  .infokarte { border: 2px solid var(--schwarz); border-radius: 10px; padding: 10px 14px; background: #fff; margin-top: 10px; }
+  .infokarte h3 { margin-bottom: 4px; }
+  .infokarte p { margin: 2px 0; }
+  .wahl3 { display: grid; gap: 8px; }
+  .option { border: 2px solid var(--linie); background: #fff; border-radius: 10px; padding: 9px 12px; text-align: left; cursor: pointer; min-height: 44px; }
+  .option.an { border-color: var(--schwarz); background: var(--creme); }
+  .option.richtig { border-color: var(--gold); background: var(--hellgold); font-weight: 700; }
+
+  /* Station 3 */
+  .zwei { display: grid; grid-template-columns: minmax(0, 1.65fr) minmax(0, 1fr); gap: 16px; align-items: start; }
+  .zwei .links { position: sticky; top: 10px; }
+  .frage { border-bottom: 1px solid var(--linie); padding-bottom: 12px; margin-bottom: 12px; }
+  .frage:last-child { border-bottom: 0; margin-bottom: 0; }
+  .mehr { display: grid; gap: 6px; }
+  .zeile3 { display: grid; grid-template-columns: 150px 1fr; gap: 8px; align-items: center; margin-bottom: 6px; }
+  .zeile3 .opts { display: flex; flex-wrap: wrap; gap: 6px; }
+
+  /* Station 4 */
+  .artikel { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+  .art { border: 2px dashed var(--linie); border-radius: 10px; padding: 10px; background: #fff; display: flex; flex-direction: column; gap: 6px; }
+  .art .an { font-weight: 700; color: var(--rot); }
+  .art .stich { font-weight: 700; }
+  .art .tx { font-size: .9rem; }
+  .art.voll { border-style: solid; border-color: var(--gold); }
+  .art .drin { border: 2px solid var(--gold); background: var(--hellgold); border-radius: 8px; padding: 6px 10px; font-size: .92rem; }
+  .art .leer { color: var(--grau); font-size: .85rem; border: 2px dashed var(--linie); border-radius: 8px; padding: 6px 10px; text-align: center; }
+  .puzzle { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .puzzle .box { border: 2px dashed var(--linie); border-radius: 10px; padding: 10px; min-height: 96px; background: #fff; }
+  .puzzle .box .drin { border: 2px solid var(--gold); background: var(--hellgold); border-radius: 8px; padding: 6px 10px; margin-top: 6px; }
+  textarea { width: 100%; min-height: 84px; border: 2px solid var(--linie); border-radius: 10px; padding: 10px 12px; font: inherit; resize: vertical; background: #fff; }
+  textarea:focus { outline: none; border-color: var(--schwarz); }
+
+  /* Station 5 */
+  .tabelle { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .tabelle .spk { color: #fff; font-weight: 700; text-align: center; padding: 10px; border-radius: 6px 6px 0 0; font-size: 1.15rem; }
+  .tabelle .spk.demo { background: var(--schwarz); } .tabelle .spk.weniger { background: var(--rot); }
+  .tabelle .sp { border: 2px solid var(--linie); border-top: 0; border-radius: 0 0 10px 10px; min-height: 200px; padding: 8px; display: grid; gap: 6px; align-content: start; background: #fff; }
+  .tabelle .eintrag { border: 2px solid var(--linie); border-radius: 8px; padding: 7px 10px; background: #fff; display: flex; gap: 8px; }
+  .tabelle .eintrag.richtig { border-color: var(--gold); background: var(--hellgold); }
+  .tabelle .eintrag.falsch { border-color: var(--grau); background: #F2F2F2; }
+  .balken { display: grid; gap: 4px; margin-top: 8px; }
+  .balken .bz { display: grid; grid-template-columns: 90px 1fr 50px; gap: 8px; align-items: center; font-size: .92rem; }
+  .balken .bb { height: 18px; border-radius: 0 4px 4px 0; }
+  .balken .bw { text-align: right; font-variant-numeric: tabular-nums; }
+
+  /* Bonus */
+  .werkstatt { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); gap: 16px; align-items: start; }
+  .regler { margin-bottom: 10px; }
+  .regler h4 { margin: 0 0 5px; font-size: .95rem; }
+  .seg { display: flex; flex-wrap: wrap; gap: 6px; }
+  .seg button { border: 2px solid var(--linie); background: #fff; border-radius: 999px; padding: 5px 12px; min-height: 40px; cursor: pointer; font-size: .9rem; }
+  .seg button.an { border-color: var(--schwarz); background: var(--schwarz); color: #fff; }
+  .anzeige { border: 2px solid var(--linie); border-radius: 12px; padding: 10px; margin-bottom: 10px; background: #fff; }
+  .anzeige svg { width: 100%; height: auto; display: block; }
+  .rueck { background: var(--creme); border-radius: 8px; padding: 8px 12px; font-weight: 700; }
+  table.vergleich { width: 100%; border-collapse: collapse; font-size: .95rem; }
+  table.vergleich th, table.vergleich td { border: 1px solid var(--linie); padding: 6px 8px; text-align: left; vertical-align: top; }
+  table.vergleich th { background: var(--creme); }
+
+  /* Ende */
+  .ergebnis-tab { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .ergebnis-tab ul { margin: 0; padding-left: 18px; }
+  .urteil { display: flex; gap: 8px; flex-wrap: wrap; margin: 8px 0; }
+
+  /* Zeitleiste unten */
+  .zeitleiste { position: relative; display: flex; justify-content: space-between; margin: 26px 4px 6px; font-size: .78rem; color: var(--grau); }
+  .zeitleiste::before { content: ""; position: absolute; left: 6px; right: 6px; top: 6px; height: 2px; background: var(--linie); }
+  .zeitleiste div { position: relative; display: flex; flex-direction: column; align-items: center; gap: 4px; }
+  .zeitleiste i { width: 14px; height: 14px; border-radius: 50%; border: 2px solid #B5AE9C; background: #fff; }
+  .zeitleiste .akt { color: var(--rot); } .zeitleiste .akt i { width: 18px; height: 18px; margin-top: -2px; background: var(--rot); border-color: var(--rot); }
+  .zeitleiste b { color: var(--text); }
+
+  /* Start */
+  .start { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); border-radius: 14px; overflow: hidden; min-height: 420px; margin-bottom: 14px; }
+  .start .l { background: var(--schwarz); color: #fff; padding: 34px; display: flex; flex-direction: column; gap: 18px; position: relative; overflow: hidden; }
+  .start .l h1 { color: #fff; font-size: 2.6rem; }
+  .start .l .linie { width: 110px; height: 6px; background: linear-gradient(90deg, #fff 0 33%, var(--rot) 33% 66%, var(--gold) 66%); }
+  .start .l .datum { color: var(--gold); }
+  .start .l::after { content: ""; position: absolute; right: -50px; bottom: -50px; width: 150px; height: 150px; border-radius: 50%; background: var(--rot); }
+  .start .r { background: var(--creme); padding: 34px; display: flex; flex-direction: column; gap: 14px; justify-content: center; }
+  .start .r .zitat { font-size: 1.5rem; font-weight: 700; font-style: italic; line-height: 1.3; }
+  .start .r .art1 { color: var(--rot); font-weight: 700; letter-spacing: .14em; }
+  .ablauf { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; margin: 10px 0; }
+  .ablauf div { border: 2px solid var(--linie); border-radius: 10px; padding: 8px; text-align: center; font-size: .85rem; }
+  .ablauf .nr { display: inline-grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: var(--schwarz); color: #fff; font-weight: 700; margin-bottom: 4px; }
+
+  #druck { display: none; }
+  @media print {
+    @page { size: A4; margin: 12mm; }
+    body { font-size: 10pt; }
+    .streifen, #app { display: none !important; }
+    #druck { display: block; }
+    #druck .karte { break-inside: avoid; padding: 6px 10px; margin-bottom: 6px; }
+    #druck .schema { width: 70%; margin: 0 auto; }
+    #druck h1 { font-size: 15pt; } #druck h2 { font-size: 12pt; }
+  }
+  @media (max-width: 900px) {
+    .zwei, .werkstatt { grid-template-columns: 1fr; } .zwei .links { position: static; }
+    .artikel { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .navi button span.t { display: none; }
+    .start { grid-template-columns: 1fr; }
+  }
+  @media (max-width: 600px) { .felder3, .artikel, .puzzle, .tabelle, .ergebnis-tab, .ablauf { grid-template-columns: 1fr; } }
+  @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+</style>
+</head>
+<body>
+<div class="streifen"></div>
+<div id="app"></div>
+<div id="druck"></div>
+<script>
+/* =====================================================================
+   INHALTE – hier kann die Lehrkraft alles ändern.
+   Lernapp „Die Verfassung von 1919“, GPG 8aM, Sequenz Weimarer Republik. Einzelarbeit, ca. 25–30 Minuten.
+   Stundenfrage: „Die Weimarer Verfassung – von Anfang an zum Scheitern verurteilt?“
+   Begriffe und Ergebnisse passen zur PowerPoint „Die Weimarer Verfassung“ (Vergleich im Plenum).
+
+   Kompetenzniveaus (niveau, wird nicht angezeigt): 1 Reproduktion, 2 Reorganisation, 3 Transfer. Jedes Kind bekommt alle drei.
+   Hilfen (still angepasst, nicht sichtbar; Stufe 1 = "k", 2 = "q", 3 = "t"):
+     Start mit Stufe 2, Link-Parameter ?stufe=1|2|3 möglich. Nach jeder fertigen Station:
+     ab CONTENT.anpassung.runter Fehlversuchen → mehr Hilfe, ohne Fehler → weniger Hilfe.
+     Stufe 1: Beispiele an den Feldern, Anfangsbuchstaben in Lücken, Startkasten leuchtet, Anzahl richtiger Antworten,
+              Stichwörter an den Artikeln, Wortspeicher beim Schreiben, Tipp schon nach 1 Fehlversuch
+     Stufe 2: Kurzbeschreibungen auf den Kästen, Anzahl richtiger Antworten, Stichwörter, Tipp nach 2 Fehlversuchen
+     Stufe 3: nur Namen auf den Kästen, keine Anzahl, keine Stichwörter, Zusatzwörter im Lückentext, Tabelle erst am Ende prüfen
+   ===================================================================== */
+const CONTENT = {
+  klasse: "GPG 8aM · Weimarer Republik",
+  titel: "Die Verfassung von 1919",
+  einleitung: "Am 14. August 1919 trat die erste demokratische Verfassung Deutschlands in Kraft. Finde heraus: Wie demokratisch war sie?",
+  stundenfrage: "Die Weimarer Verfassung – von Anfang an zum Scheitern verurteilt?",
+  anpassung: { runter: 4 },                       // Fehlversuche in einer Station, ab denen es mehr Hilfe gibt
+  tippAb: { k: 1, q: 2, t: 2 },                   // Tipp-Knopf nach so vielen Fehlversuchen
+  zeitleiste: [["1918", "Revolution"], ["1919", "Verfassung"], ["1923", "Krisenjahr"], ["1929", "Wirtschaftskrise"], ["1933", "Ende"]],
+  stationen: [
+    { nr: 1, titel: "Die drei Gewalten", minuten: 3, niveau: 1, buch: "Buch S. 43, Schaubild [3]" },
+    { nr: 2, titel: "Baue die Verfassung", minuten: 7, niveau: 2, buch: "Buch S. 43, Schaubild [3]" },
+    { nr: 3, titel: "Wer hat die Macht?", minuten: 4, niveau: 2, buch: "Buch S. 43, Aufgabe 3" },
+    { nr: 4, titel: "Grundrechte und Artikel 48", minuten: 6, niveau: 2, buch: "Buch S. 42, Text [2] · S. 43, Text [4]" },
+    { nr: 5, titel: "Stärke oder Schwäche?", minuten: 4, niveau: 3, buch: "Buch S. 43, Wahlaufgabe" }
+  ],
+
+  /* ---------- Station 1: Die drei Gewalten ---------- */
+  s1: {
+    gewalten: [
+      { id: "leg", name: "Legislative", feld: "gesetzgebende Gewalt", beispiel: "z. B. das Parlament" },
+      { id: "exe", name: "Exekutive", feld: "ausführende Gewalt", beispiel: "z. B. Regierung und Beamte" },
+      { id: "jud", name: "Judikative", feld: "richterliche Gewalt", beispiel: "z. B. die Gerichte" }
+    ],
+    lueckentext: [   // {…} = Lücke
+      "Die {Legislative} ist die gesetzgebende Gewalt. Sie kümmert sich um die {Entstehung von Gesetzen}.",
+      "Die {Exekutive} ist die ausführende Gewalt. Regierung und Beamte sorgen dafür, dass die {Gesetze ausgeführt} werden.",
+      "Die {Judikative} ist die richterliche Gewalt. Unabhängige Gerichte urteilen darüber, ob {Gesetze eingehalten} werden."
+    ],
+    ablenker: ["Wahl des Kaisers", "Gesetze abgeschafft"],   // Zusatzwörter: Stufe 2 eins, Stufe 3 beide
+    info: "Gewaltenteilung: Die Macht im Staat wird auf drei Gewalten aufgeteilt. So kann niemand allein bestimmen.",
+    hilfe: "Schau noch einmal ins Buch S. 43, Schaubild [3].",
+    tipp: "gesetzgebend = Gesetze machen · ausführend = Gesetze umsetzen · richterlich = Urteile fällen"
+  },
+
+  /* ---------- Station 2: Baue die Verfassung (Koordinaten im Schema: 1000 × 640) ---------- */
+  s2: {
+    spalten: {
+      leg: { name: "Legislative", zusatz: "gesetzgebende Gewalt", x: 10, y: 10, w: 320, h: 525 },
+      exe: { name: "Exekutive", zusatz: "ausführende Gewalt", x: 340, y: 10, w: 320, h: 525 },
+      jud: { name: "Judikative", zusatz: "richterliche Gewalt", x: 670, y: 10, w: 320, h: 525 }
+    },
+    kaesten: {
+      gesetze: { name: "Gesetze", fest: true, x: 25, y: 62, w: 140, h: 42 },
+      reichstag: { name: "Reichstag", kurz: "beschließt Gesetze", spalte: "leg", x: 25, y: 250, w: 150, h: 78,
+        info: ["Das Parlament.", "Ins Amt: vom Volk gewählt, alle 4 Jahre.", "Aufgaben: beschließt Gesetze (mit dem Reichsrat), die Regierung braucht sein Vertrauen."] },
+      reichsrat: { name: "Reichsrat", kurz: "Vertretung der Länder", spalte: "leg", x: 185, y: 250, w: 135, h: 78,
+        info: ["Die Vertretung der Länder.", "Ins Amt: Die Länderregierungen schicken Vertreter.", "Aufgaben: wirkt bei Gesetzen mit."] },
+      praesident: { name: "Reichspräsident", kurz: "Notverordnungen (Art. 48)", spalte: "exe", x: 395, y: 62, w: 210, h: 78,
+        info: ["Das Staatsoberhaupt.", "Ins Amt: direkt vom Volk gewählt, alle 7 Jahre.", "Aufgaben: ernennt den Reichskanzler, Oberbefehl über die Reichswehr, kann den Reichstag auflösen (Art. 25), Notverordnungen (Art. 48)."] },
+      regierung: { name: "Reichsregierung", kurz: "Reichskanzler und Minister", spalte: "exe", x: 350, y: 330, w: 150, h: 78,
+        info: ["Reichskanzler und Minister.", "Ins Amt: vom Reichspräsidenten ernannt.", "Aufgaben: führt die Gesetze aus, braucht das Vertrauen des Reichstags."] },
+      reichswehr: { name: "Reichswehr", kurz: "", spalte: "exe", x: 510, y: 330, w: 140, h: 78,
+        info: ["Die Armee des Deutschen Reichs.", "Den Oberbefehl hat der Reichspräsident."] },
+      gericht: { name: "Reichsgericht", kurz: "unabhängige Richter", spalte: "jud", x: 715, y: 250, w: 230, h: 78,
+        info: ["Das oberste Gericht.", "Ins Amt: Der Reichspräsident ernennt die Richter (auf Vorschlag des Reichsrats).", "Aufgaben: Unabhängige Richter urteilen, ob Gesetze eingehalten werden."] },
+      volk: { name: "Das Volk", kurz: "alle Männer und Frauen ab 20 Jahren", spalte: "volk", x: 10, y: 560, w: 980, h: 62,
+        info: ["Alle Männer und Frauen ab 20 Jahren.", "Wählt den Reichstag (alle 4 Jahre) und den Reichspräsidenten (alle 7 Jahre)."] }
+    },
+    reihenfolge: ["reichstag", "praesident", "volk", "gericht", "regierung", "reichsrat", "reichswehr"],   // Reihenfolge der Kärtchen zum Ziehen
+    pfeile: [   // pts: Linienpunkte im Schema, lab: Lage der Beschriftung
+      { id: 1, von: "volk", nach: "reichstag", text: "wählt alle 4 Jahre", kurz: ["wählt alle 4 Jahre"], pts: [[95, 560], [95, 330]], lab: [103, 470], anker: "start", macht: true },
+      { id: 2, von: "volk", nach: "praesident", text: "wählt alle 7 Jahre", kurz: ["wählt alle", "7 Jahre"], pts: [[657, 560], [657, 101], [607, 101]], lab: [675, 450], anker: "start", macht: true },
+      { id: 3, von: "praesident", nach: "regierung", text: "ernennt", kurz: ["ernennt"], pts: [[425, 140], [425, 330]], lab: [417, 245], anker: "end", macht: true },
+      { id: 4, von: "praesident", nach: "reichswehr", text: "Oberbefehl", kurz: ["Oberbefehl"], pts: [[580, 140], [580, 330]], lab: [572, 245], anker: "end", macht: true },
+      { id: 5, von: "praesident", nach: "reichstag", text: "kann auflösen (Art. 25)", kurz: ["kann auflösen", "(Art. 25)"], pts: [[395, 112], [140, 250]], lab: [292, 132], anker: "middle", macht: true },
+      { id: 6, von: "praesident", nach: "gericht", text: "ernennt Richter (auf Vorschlag des Reichsrats)", kurz: ["ernennt", "Richter"], pts: [[607, 78], [830, 78], [830, 250]], lab: [840, 160], anker: "start", macht: true },
+      { id: 7, von: "reichstag", nach: "regierung", beide: true, text: "Regierung braucht das Vertrauen des Reichstags", kurz: ["Vertrauen nötig"], pts: [[177, 312], [350, 372]], lab: [232, 392], anker: "middle", macht: true },
+      { id: 8, von: "reichstag", nach: "gesetze", text: "beschließt Gesetze (mit dem Reichsrat)", kurz: ["beschließt", "Gesetze"], pts: [[95, 250], [95, 106]], lab: [103, 170], anker: "start", macht: false }
+    ],
+    art48: {
+      banner: "Notverordnung: Der Reichspräsident regiert ohne den Reichstag",
+      grundrechte: [["Art. 114", "Freiheit der Person"], ["Art. 115", "Wohnung unverletzlich"], ["Art. 117", "Briefgeheimnis"], ["Art. 118", "Meinungsfreiheit"]],
+      frage: "Beschreibe, was sich im Notfall nach Artikel 48 ändert.",
+      optionen: ["Der Reichspräsident regiert mit Notverordnungen ohne den Reichstag. Grundrechte können vorübergehend außer Kraft gesetzt werden.",
+        "Der Reichstag bekommt mehr Macht und kontrolliert den Reichspräsidenten.",
+        "Das Volk wählt sofort einen neuen Reichspräsidenten."], richtig: 0
+    },
+    hilfe: "Schau noch einmal ins Buch S. 43, Schaubild [3].",
+    tippBauen: "Legislative = Gesetze machen, Exekutive = regieren und ausführen, Judikative = Gerichte. Das Volk gehört nach unten.",
+    tippPfeil: "Lies den Pfeil-Text genau: Wer tut etwas? Bei wem kommt es an?"
+  },
+
+  /* ---------- Station 3: Wer hat die Macht? ---------- */
+  s3: {
+    q1: { frage: "Welche Aufgaben hatte der Reichstag?", optionen: ["Gesetze beschließen", "die Regierung kontrollieren, ihr das Vertrauen entziehen", "Richter ernennen", "die Reichswehr befehligen"], richtig: [0, 1] },
+    q2: { frage: "Welche Aufgaben hatte der Reichspräsident?", optionen: ["den Reichskanzler ernennen", "den Reichstag auflösen", "Oberbefehl über die Reichswehr", "Notverordnungen erlassen", "Urteile sprechen"], richtig: [0, 1, 2, 3] },
+    q3: { frage: "Wer wurde gewählt und wie oft?", zeilen: ["Reichstag", "Reichspräsident", "Reichskanzler"], optionen: ["alle 4 Jahre", "alle 7 Jahre", "wird ernannt"], richtig: [0, 1, 2] },
+    q4: { frage: "Wo konzentrierte sich besonders viel Macht? Tippe den Kasten im Schema an.", richtig: "praesident", tipp: "Zähle die roten Pfeile: Von welchem Kasten gehen die meisten aus?" },
+    abschluss: "Der Reichspräsident hatte sehr viel Macht. Manche nannten ihn deshalb „Ersatzkaiser“.",
+    hilfe: "Schau noch einmal ins Schema und ins Buch S. 43, Schaubild [3]."
+  },
+
+  /* ---------- Station 4: Grundrechte und Artikel 48 ---------- */
+  s4: {
+    grundrechte: [
+      { id: "109", stich: "Gleichheit", text: "Alle Deutschen sind vor dem Gesetz gleich. Männer und Frauen haben grundsätzlich dieselben Rechte.", beispiel: "Anna darf genauso wählen wie ihr Bruder." },
+      { id: "111", stich: "Freizügigkeit", text: "Alle Deutschen dürfen überall im Reich wohnen und sich niederlassen.", beispiel: "Familie Müller zieht von München nach Hamburg." },
+      { id: "114", stich: "Freiheit der Person", text: "Die Freiheit der Person ist unverletzlich.", beispiel: "Niemand darf ohne Grund eingesperrt werden." },
+      { id: "115", stich: "Wohnung unverletzlich", text: "Die Wohnung ist für jeden ein geschützter Ort und unverletzlich.", beispiel: "Die Polizei darf nicht einfach in deine Wohnung." },
+      { id: "117", stich: "Briefgeheimnis", text: "Das Briefgeheimnis ist unverletzlich.", beispiel: "Niemand darf deine Briefe heimlich lesen." },
+      { id: "118", stich: "Meinungsfreiheit", text: "Jeder darf seine Meinung frei äußern, in Wort, Schrift, Druck und Bild.", beispiel: "Paul schreibt einen Leserbrief gegen die Regierung." }
+    ],
+    a25: { frage: "Artikel 25 in eigenen Worten: Welcher Satz stimmt?", optionen: [
+      "Der Reichspräsident kann den Reichstag auflösen, aber nur einmal aus demselben Anlass. Spätestens nach 60 Tagen wird neu gewählt.",
+      "Der Reichstag kann den Reichspräsidenten jederzeit absetzen.",
+      "Der Reichspräsident kann den Reichstag auflösen und muss nie neu wählen lassen."], richtig: 0 },
+    a48: { frage: "Artikel 48 in eigenen Worten: Welcher Satz stimmt?", optionen: [
+      "Bei erheblicher Gefahr für Sicherheit und Ordnung kann der Reichspräsident Maßnahmen treffen, nötigenfalls mit der Reichswehr, und Grundrechte vorübergehend außer Kraft setzen.",
+      "Bei Gefahr muss der Reichspräsident sofort zurücktreten.",
+      "Bei Gefahr entscheidet das Reichsgericht allein, was zu tun ist."], richtig: 0 },
+    puzzle: { anfang: "Der Reichspräsident kann …", teile: [
+      { text: "… den Reichstag auflösen.", art: "25" },
+      { text: "… in Notlagen mit der Reichswehr eingreifen.", art: "48" },
+      { text: "… Grundrechte vorübergehend außer Kraft setzen.", art: "48" }] },
+    text: { frage: "Erkläre: Warum ist Artikel 48 gefährlich?", starter: "Artikel 48 ist gefährlich, weil ",
+      woerter: ["der Reichspräsident", "allein", "ohne den Reichstag", "Notverordnungen", "Grundrechte", "außer Kraft", "Reichswehr", "Missbrauch"] },
+    hilfe: "Schau noch einmal ins Buch S. 42, Text [2] und S. 43, Text [4].",
+    tipp: "Lies die Beispiele laut und frag dich: Um welches Recht geht es hier?"
+  },
+
+  /* ---------- Station 5: Stärke oder Schwäche? ---------- */
+  s5: {
+    karten: [
+      { text: "Männer und Frauen ab 20 dürfen wählen", sp: "demo" },
+      { text: "Gewaltenteilung: Legislative, Exekutive, Judikative", sp: "demo" },
+      { text: "Grundrechte, z. B. Meinungsfreiheit (Art. 118)", sp: "demo" },
+      { text: "Gleichberechtigung von Mann und Frau (Art. 109)", sp: "demo" },
+      { text: "Der Reichstag wird alle 4 Jahre gewählt", sp: "demo" },
+      { text: "unabhängige Gerichte", sp: "demo" },
+      { text: "Der Reichspräsident hat sehr viel Macht", sp: "weniger" },
+      { text: "Art. 48: Grundrechte können außer Kraft gesetzt werden", sp: "weniger" },
+      { text: "Art. 25: Der Präsident kann den Reichstag auflösen", sp: "weniger" },
+      { text: "Es gab keine 5%-Hürde: viele kleine Parteien", sp: "weniger" }
+    ],
+    wahl1928: [["SPD", 29.8, "#B7352D"], ["DNVP", 14.3, "#3B4A6B"], ["Zentrum", 12.1, "#1C1C1C"], ["KPD", 10.6, "#7A1712"], ["DVP", 8.7, "#C9A227"],
+      ["DDP", 4.9, "#E0B94A"], ["BVP", 3.1, "#6E9BC5"], ["NSDAP", 2.6, "#7A5A3A"], ["Sonstige", 13.9, "#A8A8A8"]],
+    info: "Auch kleine Parteien kamen in den Reichstag. Mehrheiten waren schwer zu finden. In 14 Jahren gab es rund 20 Regierungen.",
+    hilfe: "Frag dich: Hilft das den Menschen, mitzubestimmen und frei zu sein? Oder kann es die Demokratie schwächen?"
+  },
+
+  /* ---------- Bonus: Verfassungs-Werkstatt (Punkte für die Machtwaage: [Reichspräsident, Reichstag]) ---------- */
+  bonus: {
+    regler: [
+      { id: "amtszeit", titel: "Amtszeit des Reichspräsidenten", werte: [["4", "4 Jahre", [0, 0]], ["5", "5 Jahre", [1, 0]], ["7", "7 Jahre", [2, 0]], ["leben", "auf Lebenszeit", [4, 0]]] },
+      { id: "wahl", titel: "Wahl des Präsidenten", werte: [["volk", "direkt vom Volk", [2, 0]], ["parlament", "durch das Parlament", [0, 2]]] },
+      { id: "art48", titel: "Artikel 48 (Notverordnungen)", werte: [["an", "an", [3, 0]], ["zustimmung", "nur mit Zustimmung des Reichstags", [1, 1]], ["aus", "aus", [0, 1]]] },
+      { id: "aufloesen", titel: "Reichstag auflösen", werte: [["allein", "Präsident allein", [2, 0]], ["zustimmung", "nur mit Zustimmung des Parlaments", [0, 1]]] },
+      { id: "huerde", titel: "5%-Hürde", werte: [["aus", "aus", [0, 0]], ["an", "an", [0, 1]]] }
+    ],
+    start: { amtszeit: "7", wahl: "volk", art48: "an", aufloesen: "allein", huerde: "aus" },   // so war es 1919
+    reichstagBasis: 2,
+    heute: [
+      ["Wahl des Präsidenten", "direkt vom Volk", "Bundespräsident: von der Bundesversammlung gewählt (nicht direkt vom Volk)"],
+      ["Amtszeit", "7 Jahre", "5 Jahre"],
+      ["Notverordnungen", "Artikel 48", "kein Notverordnungsrecht wie Art. 48"],
+      ["5%-Hürde", "keine", "5%-Hürde"]
+    ]
+  },
+
+  /* ---------- Abschluss ---------- */
+  ende: {
+    frage: "Beurteile: War die Verfassung von Anfang an zum Scheitern verurteilt?",
+    knoepfe: ["ja", "teils, teils", "nein"], starter: "Ich denke …, weil …", niveau: 3
+  }
+};
+
+/* =====================================================================
+   Programm
+   ===================================================================== */
+const KEY = "weimar-verfassung-v1";
+{ const ap = Element.prototype.append;               // leere Bausteine (null) beim Anhängen einfach weglassen
+  Element.prototype.append = function (...k) { return ap.apply(this, k.filter(x => x !== null && x !== undefined && x !== false && x !== "")); }; }
+const $app = document.getElementById("app"), $druck = document.getElementById("druck");
+const HILFE = ["k", "q", "t"];
+function startStufe() { let n = 2; try { n = +new URLSearchParams(location.search).get("stufe") || 2; } catch (e) {} return HILFE[Math.min(3, Math.max(1, n)) - 1]; }
+function fresh() {
+  return { akt: "start", eff: startStufe(), lvS: {}, fehler: {}, tippAuf: {}, msg: {}, fertig: {},
+    s1: { zu: {}, lt: {} }, s2: { platz: {}, pfeile: [], macht: false, art48: false, q48: null, info: null },
+    s3: { q1: [], q1ok: false, q2: [], q2ok: false, q3: {}, q4: null },
+    s4: { gr: {}, a25: null, a48: null, puzzle: {}, text: "" }, s5: { sort: {}, geprueft: false },
+    bonus: Object.assign({ heute: false, besucht: false }, CONTENT.bonus.start), ende: { urteil: null, text: "" } };
+}
+let st = fresh();
+try { const s = localStorage.getItem(KEY); if (s) st = Object.assign(fresh(), JSON.parse(s)); } catch (e) {}
+function save() { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) {} }
+function done() { pruefeFertig(); save(); render(); }
+
+function h(tag, props, ...kids) {
+  const e = document.createElement(tag);
+  if (props) for (const k in props) { const v = props[k]; if (v === null || v === undefined || v === false) continue;
+    if (k === "class") e.className = v; else if (k === "text") e.textContent = v; else if (k === "html") e.innerHTML = v;
+    else if (k === "style") e.setAttribute("style", v); else if (k.startsWith("on")) e[k] = v; else e.setAttribute(k, v === true ? "" : v); }
+  kids.flat(Infinity).forEach(c => { if (c === null || c === undefined || c === false || c === "") return; e.append(c.nodeType ? c : String(c)); });
+  return e;
+}
+function mix(arr, salt) {                            // stabile Mischung (gleich bei jedem Neuzeichnen)
+  let x = 2166136261; for (const c of String(salt)) { x ^= c.charCodeAt(0); x = Math.imul(x, 16777619) >>> 0; }
+  const a = arr.slice(); for (let i = a.length - 1; i > 0; i--) { x ^= x << 13; x >>>= 0; x ^= x >>> 17; x ^= x << 5; x >>>= 0; const j = x % (i + 1); [a[i], a[j]] = [a[j], a[i]]; }
+  return a;
+}
+
+/* ---------- Hilfen und Rückmeldungen ---------- */
+function L(s) { if (!st.lvS[s]) st.lvS[s] = st.eff; return st.lvS[s]; }      // Hilfestufe einer Station (fest ab dem ersten Öffnen)
+function fehler(key, s) { st.fehler[key] = (st.fehler[key] || 0) + 1; st.fehler["S" + s] = (st.fehler["S" + s] || 0) + 1; }
+function melde(key, ok, text) { st.msg[key] = { ok, text }; }
+function meldung(key) { const m = st.msg[key]; return m ? h("p", { class: "msg " + (m.ok ? "ok" : "hilfe"), text: (m.ok ? "✓ " : "") + m.text }) : null; }
+function tippKnopf(key, s, text) {
+  if ((st.fehler[key] || 0) < CONTENT.tippAb[L(s)]) return null;
+  return h("div", { class: "tipp" }, h("button", { class: "btn klein", type: "button", onclick: () => { st.tippAuf[key] = !st.tippAuf[key]; done(); } }, st.tippAuf[key] ? "Tipp ausblenden" : "💡 Tipp"),
+    st.tippAuf[key] ? h("p", { text: text }) : null);
+}
+const LOB = ["Richtig!", "Genau!", "Super!", "Stimmt!"];
+const lob = k => LOB[(String(k).length + Object.keys(st.msg).length) % LOB.length];
+
+/* ---------- Ziehen und Ablegen (Maus und Touch) oder: antippen, dann Ziel antippen ---------- */
+let drag = null, wahl = null;
+const ABLEGEN = {};                                  // gruppe → (item, ziel) => true/false
+function ziehbar(el, gruppe, id) {
+  el.classList.add("chip");
+  if (wahl && wahl.gruppe === gruppe && wahl.id === id) el.classList.add("wahl");
+  el.addEventListener("pointerdown", ev => {
+    if (ev.button > 0) return;
+    drag = { gruppe, id, el, x0: ev.clientX, y0: ev.clientY, moved: false, ghost: null, dx: 0, dy: 0, ueber: null };
+    try { el.setPointerCapture(ev.pointerId); } catch (e) {}
+  });
+  el.addEventListener("pointermove", ev => {
+    if (!drag || drag.el !== el) return;
+    if (!drag.moved && Math.hypot(ev.clientX - drag.x0, ev.clientY - drag.y0) > 8) {
+      drag.moved = true; const r = el.getBoundingClientRect();
+      drag.dx = drag.x0 - r.left; drag.dy = drag.y0 - r.top;
+      drag.ghost = el.cloneNode(true); drag.ghost.classList.add("ghost"); drag.ghost.style.width = r.width + "px";
+      document.body.append(drag.ghost); el.classList.add("unterwegs");
+    }
+    if (drag.moved) {
+      ev.preventDefault();
+      drag.ghost.style.left = (ev.clientX - drag.dx) + "px"; drag.ghost.style.top = (ev.clientY - drag.dy) + "px";
+      const z = zielUnter(ev.clientX, ev.clientY, gruppe);
+      if (drag.ueber !== z) { if (drag.ueber) drag.ueber.classList.remove("drueber"); if (z) z.classList.add("drueber"); drag.ueber = z; }
+    }
+  });
+  const ende = (ev, abbruch) => {
+    if (!drag || drag.el !== el) return;
+    const d = drag; drag = null;
+    if (d.ueber) d.ueber.classList.remove("drueber");
+    if (d.moved) { d.ghost.remove(); el.classList.remove("unterwegs");
+      const z = abbruch ? null : zielUnter(ev.clientX, ev.clientY, gruppe);
+      if (z) { wahl = null; ABLEGEN[gruppe](id, z.dataset.ziel); }
+    } else if (!abbruch) { wahl = wahl && wahl.gruppe === gruppe && wahl.id === id ? null : { gruppe, id }; render(); }
+  };
+  el.addEventListener("pointerup", ev => ende(ev, false));
+  el.addEventListener("pointercancel", ev => ende(ev, true));
+  return el;
+}
+function zielUnter(x, y, gruppe) {
+  const e = document.elementFromPoint(x, y); if (!e) return null;
+  const z = e.closest("[data-ziel]"); return z && z.dataset.zielg === gruppe ? z : null;
+}
+function ziel(el, gruppe, zid) {
+  el.dataset.zielg = gruppe; el.dataset.ziel = zid;
+  el.addEventListener("click", ev => { if (ev.target.closest && ev.target.closest(".chip")) return;   // Antippen eines Kärtchens wählt es nur aus
+    if (wahl && wahl.gruppe === gruppe) { const w = wahl; wahl = null; ABLEGEN[gruppe](w.id, zid); } });
+  return el;
+}
+
+/* ---------- Fertig-Prüfung und stille Anpassung ---------- */
+const S1L = () => CONTENT.s1.lueckentext.join(" ").match(/\{[^}]+\}/g).map(x => x.slice(1, -1));
+const FERTIG = {
+  1: () => CONTENT.s1.gewalten.every(g => st.s1.zu[g.id]) && S1L().every((w, i) => st.s1.lt[i]),
+  2: () => Object.keys(CONTENT.s2.kaesten).filter(k => !CONTENT.s2.kaesten[k].fest).every(k => st.s2.platz[k]) && st.s2.pfeile.length === CONTENT.s2.pfeile.length && st.s2.q48 === CONTENT.s2.art48.richtig,
+  3: () => st.s3.q1ok && st.s3.q2ok && CONTENT.s3.q3.richtig.every((r, i) => st.s3.q3[i] === r) && st.s3.q4 === CONTENT.s3.q4.richtig,
+  4: () => CONTENT.s4.grundrechte.every(g => st.s4.gr[g.id]) && st.s4.a25 === CONTENT.s4.a25.richtig && st.s4.a48 === CONTENT.s4.a48.richtig
+    && CONTENT.s4.puzzle.teile.every((t, i) => st.s4.puzzle[i]) && st.s4.text.trim().length > CONTENT.s4.text.starter.length + 3,
+  5: () => CONTENT.s5.karten.every((k, i) => st.s5.sort[i] === k.sp) && (st.lvS[5] !== "t" || st.s5.ok)   // Stufe 3: erst nach „Prüfen“
+};
+function pruefeFertig() {
+  for (const s of [1, 2, 3, 4, 5]) if (!st.fertig[s] && FERTIG[s]()) {
+    st.fertig[s] = true;
+    const f = st.fehler["S" + s] || 0; let n = HILFE.indexOf(st.eff);
+    if (f >= CONTENT.anpassung.runter) n = Math.max(0, n - 1); else if (f === 0) n = Math.min(2, n + 1);
+    st.eff = HILFE[n];
+  }
+}
+
+/* =====================================================================
+   Station 1: Die drei Gewalten
+   ===================================================================== */
+ABLEGEN.s1a = (id, feld) => {
+  if (id === feld) { st.s1.zu[id] = true; melde("s1a", true, lob(id) + " " + CONTENT.s1.gewalten.find(g => g.id === id).name + " = " + CONTENT.s1.gewalten.find(g => g.id === id).feld + "."); }
+  else { fehler("s1a", 1); melde("s1a", false, "Das passt noch nicht. " + CONTENT.s1.hilfe); }
+  done();
+};
+ABLEGEN.s1b = (wort, luecke) => {
+  const i = +luecke, soll = S1L()[i];
+  if (st.s1.lt[i]) return;
+  if (wort === soll) { st.s1.lt[i] = true; melde("s1b", true, lob(wort)); }
+  else { fehler("s1b", 1); melde("s1b", false, "Dieses Wort passt hier nicht. " + CONTENT.s1.hilfe); }
+  done();
+};
+function station1() {
+  const C = CONTENT.s1, lv = L(1), v = [];
+  const bankA = h("div", { class: "bank" }, mix(C.gewalten.filter(g => !st.s1.zu[g.id]), "s1a").map(g => ziehbar(h("button", { type: "button" }, g.name), "s1a", g.id)));
+  const felder = h("div", { class: "felder3" }, C.gewalten.map(g => ziel(h("div", { class: "feld" + (st.s1.zu[g.id] ? " voll" : "") },
+    h("div", {}, h("div", { class: "fn", text: g.feld }), lv === "k" ? h("div", { class: "fb", text: g.beispiel }) : null),
+    st.s1.zu[g.id] ? h("div", { class: "drin", text: "✓ " + g.name }) : h("div", { class: "fb", text: "hierher ziehen" })), "s1a", g.id)));
+  v.push(h("div", { class: "karte" + (C.gewalten.every(g => st.s1.zu[g.id]) ? " ok" : "") },
+    h("div", { class: "teil" }, h("span", { class: "tn", text: "a" }), h("p", { class: "auftrag", html: "<b>Ordne zu:</b> Ziehe die drei Begriffe auf das passende Feld. Du kannst auch erst den Begriff und dann das Feld antippen." })),
+    bankA, felder, meldung("s1a"), tippKnopf("s1a", 1, C.tipp)));
+  // Lückentext
+  const woerter = S1L(), extra = lv === "q" ? C.ablenker.slice(0, 1) : lv === "t" ? C.ablenker : [];
+  const offen = woerter.filter((w, i) => !st.s1.lt[i]).concat(extra);
+  let n = 0;
+  const lt = h("div", { class: "lt" }, C.lueckentext.map(satz => h("p", {}, satz.split(/(\{[^}]+\})/).map(teil => {
+    if (!teil.startsWith("{")) return teil;
+    const i = n++, wort = teil.slice(1, -1);
+    return ziel(h("span", { class: "luecke" + (st.s1.lt[i] ? " voll" : "") , text: st.s1.lt[i] ? wort : lv === "k" ? wort[0] + " …" : "…" }), "s1b", String(i));
+  }))));
+  v.push(h("div", { class: "karte" + (woerter.every((w, i) => st.s1.lt[i]) ? " ok" : "") },
+    h("div", { class: "teil" }, h("span", { class: "tn", text: "b" }), h("p", { class: "auftrag", html: "<b>Ergänze</b> den Lückentext. Ziehe die Wörter in die Lücken oder tippe erst das Wort, dann die Lücke an." })),
+    h("div", { class: "bank" }, mix(offen, "s1b").map(w => ziehbar(h("button", { type: "button" }, w), "s1b", w))), lt, meldung("s1b"), tippKnopf("s1b", 1, C.tipp)));
+  v.push(h("div", { class: "info", html: "<b>" + C.info.replace(":", ":</b>") }));
+  return v;
+}
+
+/* =====================================================================
+   Station 2: Baue die Verfassung
+   ===================================================================== */
+const P = (v, t) => (v / t * 100).toFixed(3) + "%";
+const POS = o => "left:" + P(o.x, 1000) + ";top:" + P(o.y, 640) + ";width:" + P(o.w, 1000) + ";height:" + P(o.h, 640);
+let pfeilWahl = null;                                // { id, start }
+function istPlatziert(k, voll) { return voll || CONTENT.s2.kaesten[k].fest || st.s2.platz[k]; }
+function schema(opt) {                               // opt.modus: bauen | pfeile | erkunden | waehlen | klein; opt.voll: alles fertig zeigen
+  const S = CONTENT.s2, voll = !!opt.voll, m = opt.modus;
+  const wrap = h("div", { class: "schema" + (m === "erkunden" && st.s2.art48 ? " notfall" : "") });
+  Object.keys(S.spalten).forEach(id => { const p = S.spalten[id];
+    const offen = Object.keys(S.kaesten).filter(k => S.kaesten[k].spalte === id && !istPlatziert(k, voll)).length;
+    const el = h("div", { class: "spalte", style: POS(p) }, h("div", { class: "spalte-kopf" }, h("b", { text: p.name }), " ", h("span", { text: "(" + p.zusatz + ")" })),
+      m === "bauen" && L(2) === "k" && offen ? h("div", { class: "spalte-zahl", text: "noch " + offen + (offen === 1 ? " Kasten" : " Kästen") }) : null);
+    if (m === "bauen") ziel(el, "s2", id);
+    wrap.append(el);
+  });
+  // leere Plätze
+  Object.keys(S.kaesten).forEach(k => { const b = S.kaesten[k];
+    if (istPlatziert(k, voll)) return;
+    if (k === "volk") { const el = h("div", { class: "volkziel", style: POS(b), text: "Wer wählt? Ziehe den Kasten hierher." }); if (m === "bauen") ziel(el, "s2", "volk"); wrap.append(el); }
+    else wrap.append(h("div", { class: "slot", style: POS(b) }));
+  });
+  // Pfeile
+  const NS = "http://www.w3.org/2000/svg", el = (t, a, kids) => { const e = document.createElementNS(NS, t); for (const k in a) e.setAttribute(k, a[k]); (kids || []).forEach(c => c && e.append(c)); return e; };
+  const svg = el("svg", { viewBox: "0 0 1000 640", "aria-hidden": "true" });
+  const defs = el("defs", {});
+  [["spr", "#B7352D"], ["spg", "#3A3A3A"], ["spm", "#C9A227"]].forEach(([id, c]) => {
+    defs.append(el("marker", { id: id, viewBox: "0 0 10 10", refX: 9, refY: 5, markerWidth: 7, markerHeight: 7, orient: "auto-start-reverse" }, [el("path", { d: "M0 0L10 5L0 10z", fill: c })]));
+  });
+  svg.append(defs);
+  const gezeigt = voll ? S.pfeile.map(p => p.id) : st.s2.pfeile;
+  const machtAn = m === "erkunden" && st.s2.macht;
+  S.pfeile.filter(p => gezeigt.includes(p.id)).forEach(p => {
+    const rot = p.von === "praesident", farbe = machtAn && p.macht ? "#C9A227" : rot ? "#B7352D" : "#3A3A3A", mk = machtAn && p.macht ? "spm" : rot ? "spr" : "spg";
+    const blass = machtAn && !p.macht;
+    const a = { points: p.pts.map(q => q.join(",")).join(" "), fill: "none", stroke: farbe, "stroke-width": machtAn && p.macht ? 6 : 3, "marker-end": "url(#" + mk + ")", opacity: blass ? .3 : 1 };
+    if (p.beide) a["marker-start"] = "url(#" + mk + ")";
+    svg.append(el("polyline", a));
+    const t = el("text", { x: p.lab[0], y: p.lab[1], "text-anchor": p.anker, "font-size": 17, "font-style": "italic", fill: rot ? "#B7352D" : "#3A3A3A", opacity: blass ? .3 : 1 });
+    p.kurz.forEach((z, i) => { const ts = el("tspan", { x: p.lab[0], dy: i ? 19 : 0 }); ts.textContent = z; t.append(ts); });
+    svg.append(t);
+  });
+  wrap.append(svg);
+  // Kästen
+  const punkte = {}; if (machtAn) S.pfeile.filter(p => p.macht).forEach(p => { punkte[p.von] = (punkte[p.von] || 0) + 1; });
+  Object.keys(S.kaesten).forEach(k => { const b = S.kaesten[k];
+    if (!istPlatziert(k, voll)) return;
+    const klickbar = m === "pfeile" || m === "erkunden" || m === "waehlen";
+    let cls = "kasten " + k + (b.fest ? " fest" : "") + (klickbar ? " klickbar" : "");
+    if (m === "pfeile" && pfeilWahl && pfeilWahl.start === k) cls += " start";
+    if (m === "pfeile" && pfeilWahl && !pfeilWahl.start && L(2) === "k" && S.pfeile.find(p => p.id === pfeilWahl.id).von === k) cls += " puls";
+    if (m === "erkunden" && st.s2.info === k) cls += " gewaehlt";
+    if (m === "waehlen" && st.s3.q4 === k) cls += " gewaehlt";
+    const box = h("div", { class: cls, style: POS(b), role: klickbar ? "button" : null, tabindex: klickbar ? "0" : null, "aria-label": b.name },
+      h("b", { text: b.name }), b.kurz ? h("small", { text: b.kurz }) : null, punkte[k] ? h("span", { class: "punkte", text: punkte[k] }) : null);
+    if (m === "bauen" && b.spalte) ziel(box, "s2", b.spalte);
+    if (m === "pfeile") box.onclick = () => pfeilKlick(k);
+    if (m === "erkunden") box.onclick = () => { st.s2.info = st.s2.info === k ? null : k; done(); };
+    if (m === "waehlen") box.onclick = () => q4Klick(k);
+    wrap.append(box);
+  });
+  return wrap;
+}
+ABLEGEN.s2 = (id, sp) => {
+  const b = CONTENT.s2.kaesten[id];
+  if (b.spalte === sp) { st.s2.platz[id] = true; melde("s2a", true, lob(id) + " " + b.name + " gehört zur " + (CONTENT.s2.spalten[sp] ? CONTENT.s2.spalten[sp].name : "unteren Leiste") + "."); }
+  else { fehler("s2a", 2); melde("s2a", false, b.name + " gehört nicht hierher. " + CONTENT.s2.hilfe); }
+  done();
+};
+function pfeilKlick(k) {
+  if (!pfeilWahl) { melde("s2b", false, "Wähle zuerst unten einen Pfeil-Text aus."); done(); return; }
+  if (!pfeilWahl.start) { pfeilWahl.start = k; render(); return; }
+  const p = CONTENT.s2.pfeile.find(x => x.id === pfeilWahl.id), von = pfeilWahl.start;
+  const ok = (p.von === von && p.nach === k) || (p.beide && p.von === k && p.nach === von);
+  if (ok) { st.s2.pfeile.push(p.id); melde("s2b", true, lob(k) + " " + CONTENT.s2.kaesten[p.von].name + " → " + CONTENT.s2.kaesten[p.nach].name + ": „" + p.text + "“"); pfeilWahl = null; }
+  else { fehler("s2b", 2); melde("s2b", false, "Dieser Pfeil passt so nicht. Tippe noch einmal Start und Ziel an. " + CONTENT.s2.hilfe); pfeilWahl.start = null; }
+  done();
+}
+function station2() {
+  const S = CONTENT.s2, lv = L(2), v = [];
+  const zuPlatzieren = S.reihenfolge.filter(k => !st.s2.platz[k]);
+  const gebaut = !zuPlatzieren.length, pfeileFertig = st.s2.pfeile.length === S.pfeile.length;
+  const modus = !gebaut ? "bauen" : !pfeileFertig ? "pfeile" : "erkunden";
+  // Teil A
+  const kA = h("div", { class: "karte" + (gebaut ? " ok" : "") },
+    h("div", { class: "teil" }, h("span", { class: "tn", text: "A" }), h("p", { class: "auftrag", html: gebaut ? "<b>Bauen:</b> Alle Kästen sind an ihrem Platz. ✓" : "<b>Baue</b> das Schema: Ziehe jeden Kasten in die richtige Spalte oder in die Leiste unten. Oder tippe erst den Kasten und dann die Spalte an." })));
+  if (!gebaut) kA.append(h("div", { class: "bank" }, zuPlatzieren.map(k => { const b = S.kaesten[k];
+    return ziehbar(h("button", { type: "button", class: "karte-chip" }, h("b", { text: b.name }), lv !== "t" && b.kurz ? h("span", { class: "muted", text: " · " + b.kurz }) : null), "s2", k); })));
+  kA.append(meldung("s2a"), tippKnopf("s2a", 2, S.tippBauen));
+  v.push(kA);
+  // Schema
+  const rahmen = h("div", { class: "schema-rahmen" });
+  if (modus === "erkunden" && st.s2.art48) rahmen.append(h("div", { class: "banner", text: "⚠ " + S.art48.banner }));
+  rahmen.append(schema({ modus }));
+  if (modus === "erkunden") rahmen.append(h("div", { class: "grundrechte" }, S.art48.grundrechte.map(([a, n]) => h("div", { class: st.s2.art48 ? "zu" : "" }, h("b", { text: (st.s2.art48 ? "🔒 " : "") + a }), h("br"), n, st.s2.art48 ? h("div", { text: "vorübergehend außer Kraft" }) : null))));
+  v.push(rahmen);
+  // Teil Pfeile
+  if (gebaut) {
+    const kP = h("div", { class: "karte" + (pfeileFertig ? " ok" : "") },
+      h("div", { class: "teil" }, h("span", { class: "tn", text: "A" }), h("p", { class: "auftrag", html: pfeileFertig ? "<b>Pfeile:</b> Alle Pfeile sind gezeichnet. ✓" : "<b>Zeichne die Pfeile:</b> Tippe einen Pfeil-Text an. Tippe dann im Schema den Startkasten und danach den Zielkasten an." })));
+    if (!pfeileFertig) {
+      kP.append(h("div", { class: "bank" }, mix(S.pfeile.filter(p => !st.s2.pfeile.includes(p.id)), "pf").map(p =>
+        h("button", { type: "button", class: "chip klick" + (pfeilWahl && pfeilWahl.id === p.id ? " wahl" : ""), onclick: () => { pfeilWahl = pfeilWahl && pfeilWahl.id === p.id ? null : { id: p.id, start: null }; render(); } }, p.text))));
+      if (pfeilWahl) kP.append(h("p", { class: "muted", text: pfeilWahl.start ? "Start: " + S.kaesten[pfeilWahl.start].name + ". Tippe jetzt den Zielkasten an." : "Tippe jetzt den Startkasten an." }));
+    }
+    kP.append(meldung("s2b"), tippKnopf("s2b", 2, S.tippPfeil + (pfeilWahl ? " Dieser Pfeil startet bei: " + S.kaesten[S.pfeile.find(p => p.id === pfeilWahl.id).von].name + "." : "")));
+    v.push(kP);
+  }
+  // Teil B
+  if (modus === "erkunden") {
+    const kB = h("div", { class: "karte" + (st.s2.q48 === S.art48.richtig ? " ok" : "") },
+      h("div", { class: "teil" }, h("span", { class: "tn", text: "B" }), h("p", { class: "auftrag", html: "<b>Erkunde</b> die Verfassung: Tippe einen Kasten an. Probiere die beiden Schalter aus." })),
+      h("div", { class: "schalter" },
+        h("button", { class: "btn" + (st.s2.macht ? " an" : ""), type: "button", "aria-pressed": st.s2.macht ? "true" : "false", onclick: () => { st.s2.macht = !st.s2.macht; done(); } }, "Machtpfeile zeigen"),
+        h("button", { class: "btn" + (st.s2.art48 ? " an" : ""), type: "button", "aria-pressed": st.s2.art48 ? "true" : "false", onclick: () => { st.s2.art48 = !st.s2.art48; done(); } }, "Notfall! Artikel 48")));
+    if (st.s2.macht) kB.append(h("p", { class: "info", text: "Die Zahl zeigt die Machtpunkte: Wie viele Machtpfeile gehen von diesem Kasten aus? Der Reichspräsident hat die meisten." }));
+    if (st.s2.info) { const b = S.kaesten[st.s2.info]; kB.append(h("div", { class: "infokarte" }, h("h3", { text: b.name }), (b.info || []).map(z => h("p", { text: z })))); }
+    if (st.s2.art48) {
+      kB.append(h("h3", { style: "margin-top:12px", html: "<b>Beschreibe</b>, was sich ändert." }),
+        h("div", { class: "wahl3" }, mix(S.art48.optionen.map((o, i) => i), "q48").map(i => h("button", { type: "button", class: "option" + (st.s2.q48 === i ? (i === S.art48.richtig ? " richtig" : " an") : ""),
+          onclick: () => { if (st.s2.q48 === S.art48.richtig) return; st.s2.q48 = i; if (i === S.art48.richtig) melde("s2c", true, lob(i) + " Genau das macht Artikel 48 so gefährlich."); else { fehler("s2c", 2); melde("s2c", false, "Schau auf das Schema: Wer ist ausgegraut, wer leuchtet rot?"); } done(); } }, S.art48.optionen[i]))),
+        meldung("s2c"));
+    } else if (st.s2.q48 !== S.art48.richtig) kB.append(h("p", { class: "muted", text: "Schalte „Notfall! Artikel 48“ ein. Dann erscheint eine Frage." }));
+    v.push(kB);
+  }
+  return v;
+}
+
+/* =====================================================================
+   Station 3: Wer hat die Macht?
+   ===================================================================== */
+function q4Klick(k) {
+  if (st.s3.q4 === CONTENT.s3.q4.richtig) return;
+  st.s3.q4 = k;
+  if (k === CONTENT.s3.q4.richtig) melde("s3d", true, lob(k) + " Beim Reichspräsidenten kommt besonders viel Macht zusammen.");
+  else { fehler("s3d", 3); melde("s3d", false, CONTENT.s2.kaesten[k].name + " hat Macht, aber nicht am meisten. " + CONTENT.s3.hilfe); }
+  done();
+}
+function mehrfach(key, q, ok, sel, s) {
+  const lv = L(s);
+  const wrap = h("div", { class: "frage" }, h("h3", { text: q.frage }), lv !== "t" ? h("p", { class: "muted", text: "Es sind " + q.richtig.length + " richtig." }) : null);
+  wrap.append(h("div", { class: "mehr" }, q.optionen.map((o, i) => { const an = sel.includes(i);
+    return h("button", { type: "button", class: "option" + (ok && an ? " richtig" : an ? " an" : ""), "aria-pressed": an ? "true" : "false",
+      onclick: () => { if (ok) return; const j = sel.indexOf(i); if (j >= 0) sel.splice(j, 1); else sel.push(i); st.msg[key] = null; done(); } }, (an ? "☑ " : "☐ ") + o); })));
+  if (!ok) wrap.append(h("button", { class: "btn klein", type: "button", style: "margin-top:8px", disabled: !sel.length, onclick: () => {
+    const richtig = sel.length === q.richtig.length && q.richtig.every(r => sel.includes(r));
+    if (richtig) { st.s3[key === "s3a" ? "q1ok" : "q2ok"] = true; melde(key, true, lob(key)); }
+    else { fehler(key, 3); const zuviel = sel.filter(i => !q.richtig.includes(i)).length;
+      melde(key, false, (zuviel ? "Mindestens eine Antwort passt nicht. " : "Es fehlt noch etwas. ") + CONTENT.s3.hilfe); }
+    done(); } }, "Prüfen"));
+  wrap.append(meldung(key));
+  return wrap;
+}
+function station3() {
+  const C = CONTENT.s3, lv = L(3);
+  const rechts = h("div", {});
+  rechts.append(mehrfach("s3a", C.q1, st.s3.q1ok, st.s3.q1, 3), mehrfach("s3b", C.q2, st.s3.q2ok, st.s3.q2, 3));
+  const q3ok = C.q3.richtig.every((r, i) => st.s3.q3[i] === r);
+  rechts.append(h("div", { class: "frage" }, h("h3", { text: C.q3.frage }), C.q3.zeilen.map((z, i) => h("div", { class: "zeile3" }, h("b", { text: z }),
+    h("div", { class: "opts" }, C.q3.optionen.map((o, j) => h("button", { type: "button", class: "option" + (st.s3.q3[i] === j ? (j === C.q3.richtig[i] ? " richtig" : " an") : ""),
+      onclick: () => { if (st.s3.q3[i] === C.q3.richtig[i]) return; st.s3.q3[i] = j;
+        if (j === C.q3.richtig[i]) melde("s3c", true, lob(z) + " " + z + ": " + o + "."); else { fehler("s3c", 3); melde("s3c", false, z + ": Das stimmt noch nicht. Schau auf die Pfeile vom Volk."); }
+        done(); } }, o))))), meldung("s3c"), tippKnopf("s3c", 3, "Nur zwei Pfeile kommen vom Volk. Wer bekommt keinen Pfeil vom Volk?")));
+  rechts.append(h("div", { class: "frage" }, h("h3", { text: C.q4.frage }), lv === "k" ? h("p", { class: "muted", text: C.q4.tipp }) : null, meldung("s3d"), tippKnopf("s3d", 3, C.q4.tipp)));
+  if (FERTIG[3]()) rechts.append(h("div", { class: "info", html: "<b>" + C.abschluss + "</b>" }));
+  const links = h("div", { class: "links schema-rahmen" }, schema({ modus: "waehlen", voll: true }));
+  return [h("div", { class: "zwei" }, links, h("div", { class: "karte" + (FERTIG[3]() ? " ok" : "") }, rechts))];
+}
+
+/* =====================================================================
+   Station 4: Grundrechte und Artikel 48
+   ===================================================================== */
+ABLEGEN.s4a = (id, art) => {
+  if (st.s4.gr[art]) return;
+  if (id === art) { st.s4.gr[art] = true; melde("s4a", true, lob(art) + " Artikel " + art + " passt."); }
+  else { fehler("s4a", 4); melde("s4a", false, "Dieses Beispiel passt nicht zu Artikel " + art + ". " + CONTENT.s4.hilfe); }
+  done();
+};
+ABLEGEN.s4c = (i, art) => {
+  const t = CONTENT.s4.puzzle.teile[+i];
+  if (t.art === art) { st.s4.puzzle[i] = true; melde("s4c", true, lob(i) + " Das steht in Artikel " + art + "."); }
+  else { fehler("s4c", 4); melde("s4c", false, "Das steht nicht in Artikel " + art + ". " + CONTENT.s4.hilfe); }
+  done();
+};
+function einAus(key, q, wert, setze, s) {
+  return h("div", { class: "frage" }, h("h3", { text: q.frage }), h("div", { class: "wahl3" }, mix(q.optionen.map((o, i) => i), key).map(i => h("button", { type: "button",
+    class: "option" + (wert === i ? (i === q.richtig ? " richtig" : " an") : ""), onclick: () => { if (wert === q.richtig) return; setze(i);
+      if (i === q.richtig) melde(key, true, lob(key)); else { fehler(key, s); melde(key, false, "Dieser Satz stimmt nicht. " + CONTENT.s4.hilfe); } done(); } }, q.optionen[i]))), meldung(key));
+}
+function station4() {
+  const C = CONTENT.s4, lv = L(4), v = [];
+  const grFertig = C.grundrechte.every(g => st.s4.gr[g.id]);
+  v.push(h("div", { class: "karte" + (grFertig ? " ok" : "") },
+    h("div", { class: "teil" }, h("span", { class: "tn", text: "a" }), h("p", { class: "auftrag", html: "<b>Gib in eigenen Worten wieder:</b> Ziehe jedes Beispiel auf das passende Grundrecht (oder antippen, dann Artikel antippen)." })),
+    h("div", { class: "bank" }, mix(C.grundrechte.filter(g => !st.s4.gr[g.id]), "s4a").map(g => ziehbar(h("button", { type: "button", class: "karte-chip" }, "„" + g.beispiel + "“"), "s4a", g.id))),
+    h("div", { class: "artikel" }, C.grundrechte.map(g => ziel(h("div", { class: "art" + (st.s4.gr[g.id] ? " voll" : "") },
+      h("div", { class: "an", text: "Art. " + g.id }), lv !== "t" ? h("div", { class: "stich", text: g.stich }) : null, h("div", { class: "tx", text: g.text }),
+      st.s4.gr[g.id] ? h("div", { class: "drin", text: "✓ „" + g.beispiel + "“" }) : h("div", { class: "leer", text: "Beispiel hierher" })), "s4a", g.id))),
+    meldung("s4a"), tippKnopf("s4a", 4, C.tipp)));
+  const kB = h("div", { class: "karte" + (st.s4.a25 === C.a25.richtig && st.s4.a48 === C.a48.richtig && C.puzzle.teile.every((t, i) => st.s4.puzzle[i]) ? " ok" : "") },
+    h("div", { class: "teil" }, h("span", { class: "tn", text: "b" }), h("p", { class: "auftrag", html: "<b>Formuliere</b> Artikel 25 und 48 in eigenen Worten." })),
+    einAus("s4b1", C.a25, st.s4.a25, i => { st.s4.a25 = i; }, 4), einAus("s4b2", C.a48, st.s4.a48, i => { st.s4.a48 = i; }, 4));
+  kB.append(h("div", { class: "frage" }, h("h3", { text: "Satz-Puzzle: " + C.puzzle.anfang }), h("p", { class: "muted", text: "Ziehe jedes Satzende in den passenden Artikel." }),
+    h("div", { class: "bank" }, mix(C.puzzle.teile.map((t, i) => i).filter(i => !st.s4.puzzle[i]), "pz").map(i => ziehbar(h("button", { type: "button", class: "karte-chip" }, C.puzzle.teile[i].text), "s4c", String(i)))),
+    h("div", { class: "puzzle" }, ["25", "48"].map(a => ziel(h("div", { class: "box" }, h("b", { text: "Artikel " + a }),
+      C.puzzle.teile.map((t, i) => st.s4.puzzle[i] && t.art === a ? h("div", { class: "drin", text: C.puzzle.anfang.replace(" …", "") + " " + t.text.replace("… ", "") }) : null)), "s4c", a))),
+    meldung("s4c"), tippKnopf("s4c", 4, "Artikel 25 regelt das Auflösen des Reichstags. Artikel 48 regelt den Notfall.")));
+  v.push(kB);
+  const ta = h("textarea", { "aria-label": "Deine Erklärung", rows: "3" });
+  ta.value = st.s4.text || C.text.starter;
+  ta.oninput = () => { st.s4.text = ta.value; save(); };
+  ta.onchange = () => { st.s4.text = ta.value; done(); };
+  const ins = w => { const p = ta.selectionStart ?? ta.value.length, vor = ta.value.slice(0, p), lz = vor && !/\s$/.test(vor) ? " " : "";
+    ta.value = vor + lz + w + " " + ta.value.slice(p); st.s4.text = ta.value; done(); };
+  const textFertig = st.s4.text.trim().length > C.text.starter.length + 3;
+  v.push(h("div", { class: "karte" + (textFertig ? " ok" : "") },
+    h("div", { class: "teil" }, h("span", { class: "tn", text: "c" }), h("p", { class: "auftrag", html: "<b>Erkläre:</b> Warum ist Artikel 48 gefährlich? Schreibe ein bis zwei Sätze." })),
+    lv === "k" ? h("div", {}, h("p", { class: "muted", text: "Wortspeicher: Tippe ein Wort an, dann wird es eingefügt." }), h("div", { class: "bank" }, C.text.woerter.map(w => h("button", { type: "button", class: "chip klick", onclick: () => ins(w) }, w)))) : null,
+    lv === "q" ? h("p", { class: "muted", text: "Denk an: Wer entscheidet dann allein? Was passiert mit den Grundrechten?" }) : null,
+    ta, textFertig ? h("p", { class: "erledigt", text: "✓ gespeichert. Deine Lehrkraft schaut sich das an." }) : null));
+  return v;
+}
+
+/* =====================================================================
+   Station 5: Stärke oder Schwäche?
+   ===================================================================== */
+ABLEGEN.s5 = (i, sp) => {
+  const k = CONTENT.s5.karten[+i], lv = L(5);
+  if (lv === "t" && !FERTIG[5]()) { st.s5.sort[i] = sp; st.s5.geprueft = false; st.s5.ok = false; st.msg.s5 = null; done(); return; }
+  if (k.sp === sp) { st.s5.sort[i] = sp; melde("s5", true, lob(i)); }
+  else { fehler("s5", 5); melde("s5", false, "Überleg noch einmal. " + CONTENT.s5.hilfe); }
+  done();
+};
+function station5() {
+  const C = CONTENT.s5, lv = L(5), v = [], fertig = FERTIG[5]();
+  const offen = C.karten.map((k, i) => i).filter(i => !st.s5.sort[i]);
+  const spalte = (id, titel) => ziel(h("div", {}, h("div", { class: "spk " + id, text: titel }),
+    h("div", { class: "sp" }, C.karten.map((k, i) => st.s5.sort[i] === id ? (lv === "t" && !fertig ? ziehbar(h("button", { type: "button", class: "karte-chip" + (st.s5.geprueft && k.sp !== id ? " falsch" : "") }, (id === "demo" ? "＋ " : "－ ") + k.text), "s5", String(i))
+      : h("div", { class: "eintrag" + (fertig || k.sp === id ? " richtig" : "") }, h("b", { text: id === "demo" ? "＋" : "－" }), k.text)) : null))), "s5", id);
+  const kA = h("div", { class: "karte" + (fertig ? " ok" : "") },
+    h("p", { class: "auftrag", html: "<b>Beurteile:</b> Ist das eine Stärke oder eine Schwäche der Demokratie? Ziehe jede Karte in die passende Spalte (oder antippen, dann Spalte antippen)." }),
+    h("div", { class: "bank" }, mix(offen, "s5").map(i => ziehbar(h("button", { type: "button", class: "karte-chip" }, C.karten[i].text), "s5", String(i)))),
+    h("div", { class: "tabelle" }, spalte("demo", "demokratisch"), spalte("weniger", "weniger demokratisch")));
+  if (lv === "t" && !fertig && !offen.length) kA.append(h("button", { class: "btn klein", type: "button", style: "margin-top:10px", onclick: () => {
+    st.s5.geprueft = true; const falsch = C.karten.filter((k, i) => st.s5.sort[i] !== k.sp).length; st.s5.ok = !falsch;
+    if (falsch) { fehler("s5", 5); melde("s5", false, falsch + (falsch === 1 ? " Karte steht" : " Karten stehen") + " noch falsch (grau). Zieh sie in die andere Spalte. " + C.hilfe); }
+    else melde("s5", true, "Alles richtig!");
+    done(); } }, "Prüfen"));
+  kA.append(meldung("s5"), tippKnopf("s5", 5, C.hilfe));
+  v.push(kA);
+  if (fertig) {
+    const max = Math.max(...C.wahl1928.map(p => p[1]));
+    v.push(h("div", { class: "karte creme" }, h("h2", { text: "Es gab keine 5%-Hürde." }), h("p", { text: C.info }),
+      h("h3", { text: "Reichstagswahl 1928 (Stimmen in %)" }),
+      h("div", { class: "balken" }, C.wahl1928.map(([n, w, f]) => h("div", { class: "bz" }, h("span", { text: n }),
+        h("div", {}, h("div", { class: "bb", style: "width:" + (w / max * 100) + "%;background:" + f })), h("span", { class: "bw", text: String(w).replace(".", ",") }))))));
+  }
+  return v;
+}
+
+/* =====================================================================
+   Bonus: Verfassungs-Werkstatt
+   ===================================================================== */
+function bonusWerte() {
+  const B = CONTENT.bonus; let rp = 0, rt = B.reichstagBasis;
+  B.regler.forEach(r => { const w = r.werte.find(x => x[0] === st.bonus[r.id]); rp += w[2][0]; rt += w[2][1]; });
+  return { rp, rt };
+}
+function sitze(parteien) {                           // 100 Sitze nach größtem Rest
+  const summe = parteien.reduce((s, p) => s + p[1], 0), roh = parteien.map(p => p[1] / summe * 100);
+  const s = roh.map(Math.floor); let rest = 100 - s.reduce((a, b) => a + b, 0);
+  roh.map((r, i) => [r - Math.floor(r), i]).sort((a, b) => b[0] - a[0]).slice(0, rest).forEach(([, i]) => s[i]++);
+  return s;
+}
+function halbkreis() {
+  const C = CONTENT.s5, mitHuerde = st.bonus.huerde === "an";
+  const parteien = C.wahl1928.filter(p => !mitHuerde || (p[0] !== "Sonstige" && p[1] >= 5));
+  const n = sitze(parteien), reihen = 5, radien = Array.from({ length: reihen }, (_, i) => 90 + i * 22), sum = radien.reduce((a, b) => a + b, 0);
+  let anz = radien.map(r => Math.round(100 * r / sum)); anz[reihen - 1] += 100 - anz.reduce((a, b) => a + b, 0);
+  const pkt = []; radien.forEach((r, i) => { for (let j = 0; j < anz[i]; j++) { const a = Math.PI * (1 - j / (anz[i] - 1)); pkt.push({ a, x: 200 + r * Math.cos(a), y: 200 - r * Math.sin(a) }); } });
+  pkt.sort((p, q) => q.a - p.a);
+  const farben = []; parteien.forEach((p, i) => { for (let k = 0; k < n[i]; k++) farben.push(p[2]); });
+  const dots = pkt.map((p, i) => '<circle cx="' + p.x.toFixed(1) + '" cy="' + p.y.toFixed(1) + '" r="7" fill="' + farben[i] + '"/>').join("");
+  const zahl = mitHuerde ? parteien.length + " Parteien" : (parteien.length - 1) + " Parteien und viele kleine (Sonstige)";
+  return h("div", { class: "anzeige" }, h("h3", { text: "Reichstag 1928 (vereinfachte Darstellung, 100 Punkte)" }),
+    h("div", { html: '<svg viewBox="0 0 400 215" role="img" aria-label="Sitzverteilung im Reichstag">' + dots + "</svg>" }),
+    h("p", { style: "margin:4px 0", html: "<b>Anzahl der Parteien im Reichstag:</b> " + zahl }),
+    h("p", { class: "muted", style: "font-size:.85rem;margin:0", text: parteien.map(p => p[0]).join(" · ") }));
+}
+function waage(rp, rt) {
+  const w = Math.max(-18, Math.min(18, (rp - rt) * 2.5));   // positiv: Präsident schwerer (links unten)
+  const svg = '<svg viewBox="0 0 400 190" role="img" aria-label="Machtwaage">' +
+    '<polygon points="190,180 210,180 200,70" fill="#1C1C1C"/>' +
+    '<g transform="rotate(' + (-w) + ' 200 70)"><rect x="60" y="64" width="280" height="10" rx="5" fill="#1C1C1C"/>' +
+    '<line x1="75" y1="70" x2="75" y2="105" stroke="#5A5A5A" stroke-width="2"/><line x1="325" y1="70" x2="325" y2="105" stroke="#5A5A5A" stroke-width="2"/>' +
+    '<g transform="rotate(' + w + ' 75 105)"><rect x="25" y="105" width="100" height="40" rx="8" fill="#B7352D"/><text x="75" y="130" text-anchor="middle" font-size="13" fill="#fff" font-weight="700">Präsident ' + rp + '</text></g>' +
+    '<g transform="rotate(' + w + ' 325 105)"><rect x="275" y="105" width="100" height="40" rx="8" fill="#C9A227"/><text x="325" y="130" text-anchor="middle" font-size="13" fill="#1C1C1C" font-weight="700">Reichstag ' + rt + '</text></g></g></svg>';
+  return h("div", { class: "anzeige" }, h("h3", { text: "Machtwaage" }), h("div", { html: svg }));
+}
+function bonusRueck(rp, rt) {
+  const b = st.bonus, d = rp - rt;
+  if (b.amtszeit === "leben") return "Auf Lebenszeit – fast wie ein Kaiser. Wer kontrolliert ihn dann noch?";
+  if (d >= 5) return "Der Reichspräsident ist viel stärker als der Reichstag. Manche nannten ihn „Ersatzkaiser“.";
+  if (b.art48 === "aus" && d <= 0) return "Jetzt hat der Präsident weniger Macht als der Kaiser – aber kann er in einer echten Krise noch helfen?";
+  if (d <= -3) return "Jetzt hat der Reichstag die meiste Macht. Dann muss er aber auch Mehrheiten finden.";
+  return "Die Macht zwischen Präsident und Reichstag ist jetzt ungefähr ausgeglichen.";
+}
+function bonusView() {
+  const B = CONTENT.bonus; if (!st.bonus.besucht) { st.bonus.besucht = true; save(); }
+  const { rp, rt } = bonusWerte();
+  const links = h("div", { class: "karte" }, h("p", { class: "auftrag", html: "<b>Verändere</b> die Verfassung und beobachte, was passiert." }),
+    B.regler.map(r => h("div", { class: "regler" }, h("h4", { text: r.titel }), h("div", { class: "seg" }, r.werte.map(([id, txt]) =>
+      h("button", { type: "button", class: st.bonus[r.id] === id ? "an" : "", "aria-pressed": st.bonus[r.id] === id ? "true" : "false", onclick: () => { st.bonus[r.id] = id; done(); } }, txt))))),
+    h("div", { class: "schalter" }, h("button", { class: "btn klein", type: "button", onclick: () => { Object.assign(st.bonus, B.start); done(); } }, "Zurück auf 1919"),
+      h("button", { class: "btn klein" + (st.bonus.heute ? " an" : ""), type: "button", onclick: () => { st.bonus.heute = !st.bonus.heute; done(); } }, "Vergleich mit heute")));
+  if (st.bonus.heute) links.append(h("table", { class: "vergleich" }, h("tr", {}, h("th", { text: "" }), h("th", { text: "Verfassung 1919" }), h("th", { text: "Grundgesetz heute" })),
+    B.heute.map(z => h("tr", {}, z.map((c, i) => h(i ? "td" : "th", { text: c }))))));
+  const rechts = h("div", {}, waage(rp, rt), h("p", { class: "rueck", text: bonusRueck(rp, rt) }), halbkreis());
+  return [h("div", { class: "werkstatt" }, links, rechts)];
+}
+
+/* =====================================================================
+   Start und Abschluss
+   ===================================================================== */
+function startView() {
+  return [h("div", { class: "start" },
+    h("div", { class: "l" }, h("p", { class: "eyebrow", text: CONTENT.klasse }), h("h1", { text: CONTENT.titel }), h("div", { class: "linie" }), h("p", { class: "datum", text: "14. August 1919" })),
+    h("div", { class: "r" }, h("div", { class: "art1", text: "ARTIKEL 1" }), h("div", { class: "zitat", text: "„Das Deutsche Reich ist eine Republik. Die Staatsgewalt geht vom Volke aus.“" }),
+      h("p", { text: CONTENT.einleitung }), h("div", {}, h("button", { class: "btn primary", type: "button", onclick: () => { st.akt = 1; done(); } }, "Los geht’s")))),
+    h("div", { class: "karte" }, h("p", { html: "<b>Bearbeite die Lernapp allein.</b> Nimm dein Buch S. 42–43 dazu. Du kannst die Stationen oben frei anwählen. Erledigte Stationen bekommen einen Haken." }),
+      h("div", { class: "ablauf" }, CONTENT.stationen.map(s => h("div", {}, h("div", { class: "nr", text: s.nr }), h("div", { text: s.titel })))))];
+}
+function zusammenfassung(druck) {
+  const C = CONTENT, v = h("div", {});
+  v.append(h("div", { class: "karte creme" }, h("h1", { text: "Das habe ich herausgefunden" }), h("p", { class: "muted", text: C.titel + " · " + C.stundenfrage })));
+  const liste = sp => h("ul", {}, C.s5.karten.map((k, i) => st.s5.sort[i] === sp ? h("li", { text: k.text }) : null));
+  v.append(h("div", { class: "karte" }, h("h2", { text: "Stärken und Schwächen" }), h("div", { class: "ergebnis-tab" },
+    h("div", {}, h("h3", { text: "demokratisch" }), liste("demo")), h("div", {}, h("h3", { text: "weniger demokratisch" }), liste("weniger")))));
+  v.append(h("div", { class: "karte" }, h("h2", { text: "Warum ist Artikel 48 gefährlich?" }), h("p", { text: st.s4.text && st.s4.text.trim() !== C.s4.text.starter.trim() ? st.s4.text : "–" })));
+  v.append(h("div", { class: "karte" }, h("h2", { text: "Mein Verfassungsschema" }), schema({ modus: "klein" })));
+  if (druck) v.append(h("div", { class: "karte" }, h("h2", { text: C.ende.frage }), h("p", { html: "<b>" + (st.ende.urteil !== null ? C.ende.knoepfe[st.ende.urteil] : "–") + "</b>" }), h("p", { text: st.ende.text || "–" })));
+  return v;
+}
+function endeView() {
+  const C = CONTENT.ende, v = [zusammenfassung(false)];
+  const ta = h("textarea", { "aria-label": "Dein Urteil", rows: "3", placeholder: C.starter });
+  ta.value = st.ende.text; ta.oninput = () => { st.ende.text = ta.value; save(); };
+  v.push(h("div", { class: "karte creme" }, h("h2", { html: "<b>Beurteile:</b> War die Verfassung von Anfang an zum Scheitern verurteilt?" }),
+    h("div", { class: "urteil" }, C.knoepfe.map((k, i) => h("button", { type: "button", class: "btn" + (st.ende.urteil === i ? " primary" : ""), onclick: () => { st.ende.urteil = i; st.ende.text = ta.value; done(); } }, k))),
+    ta, h("p", { class: "muted", style: "margin-top:8px", text: "Zeig deiner Lehrkraft diesen Bildschirm." }),
+    h("button", { class: "btn", type: "button", onclick: drucken }, "Drucken")));
+  return v;
+}
+function drucken() { $druck.innerHTML = ""; $druck.append(zusammenfassung(true)); setTimeout(() => window.print(), 50); }
+
+/* =====================================================================
+   Gerüst
+   ===================================================================== */
+function stationView(s) {
+  const info = CONTENT.stationen[s - 1];
+  L(s);
+  const kopf = h("div", { class: "stkopf" }, h("div", { class: "kreis", text: s }),
+    h("div", {}, h("h1", { text: info.titel }), h("span", { class: "buch", text: info.buch }), st.fertig[s] ? h("span", { class: "erledigt", text: "  ✓ erledigt" }) : null));
+  const inhalt = s === 1 ? station1() : s === 2 ? station2() : s === 3 ? station3() : s === 4 ? station4() : station5();
+  const weiter = h("div", { style: "display:flex;justify-content:flex-end;gap:8px;margin-top:6px" },
+    h("button", { class: "btn" + (st.fertig[s] ? " primary" : ""), type: "button", onclick: () => { st.akt = s < 5 ? s + 1 : "ende"; window.scrollTo(0, 0); done(); } }, s < 5 ? "Weiter zu Station " + (s + 1) + " →" : "Zum Ergebnis →"));
+  return [kopf, ...inhalt, weiter];
+}
+function render() {
+  try { zeichne(); } catch (e) {
+    console.error(e); $app.innerHTML = "";
+    $app.append(h("div", { class: "karte", style: "margin-top:24px;text-align:center" }, h("h2", { text: "Die gespeicherten Antworten passen nicht mehr zu dieser Version." }),
+      h("button", { class: "btn primary", type: "button", onclick: () => { st = fresh(); try { localStorage.removeItem(KEY); } catch (e2) {} render(); } }, "Neu starten")));
+  }
+}
+function zeichne() {
+  const y = window.scrollY;
+  $app.innerHTML = "";
+  $app.append(h("div", { class: "kopf" }, h("p", { class: "eyebrow", text: CONTENT.klasse }),
+    h("button", { class: "btn klein", type: "button", onclick: () => { if (confirm("Wirklich neu starten? Alle Antworten auf diesem Gerät werden gelöscht.")) { st = fresh(); pfeilWahl = null; wahl = null; try { localStorage.removeItem(KEY); } catch (e) {} render(); } } }, "Neu starten")));
+  $app.append(h("div", { class: "thema", html: "Stundenthema: <span>" + CONTENT.stundenfrage + "</span>" }));
+  const navi = h("nav", { class: "navi", "aria-label": "Stationen" },
+    CONTENT.stationen.map(s => h("button", { type: "button", class: (st.akt === s.nr ? "akt" : "") + (st.fertig[s.nr] ? " ok" : ""), "aria-current": st.akt === s.nr ? "step" : null,
+      onclick: () => { st.akt = s.nr; pfeilWahl = null; wahl = null; window.scrollTo(0, 0); done(); } }, h("span", { class: "nr", text: st.fertig[s.nr] ? "✓" : s.nr }), h("span", { class: "t", text: s.titel }))),
+    h("button", { type: "button", class: "bonus" + (st.akt === "bonus" ? " akt" : "") + (st.bonus.besucht ? " ok" : ""), onclick: () => { st.akt = "bonus"; window.scrollTo(0, 0); done(); } },
+      h("span", { class: "nr", text: "+" }), h("span", { class: "t", text: "Bonus: Werkstatt" })),
+    h("button", { type: "button", class: (st.akt === "ende" ? "akt" : ""), onclick: () => { st.akt = "ende"; window.scrollTo(0, 0); done(); } },
+      h("span", { class: "nr", text: "★" }), h("span", { class: "t", text: "Ergebnis" })));
+  if (st.akt !== "start") $app.append(navi);
+  const main = h("main", { class: wahl ? "ziel-hinweis" : "" });
+  const inhalt = st.akt === "start" ? startView() : st.akt === "bonus" ? [h("div", { class: "stkopf" }, h("div", { class: "kreis bonus", text: "+" }), h("div", {}, h("h1", { text: "Bonus: Verfassungs-Werkstatt" }), h("span", { class: "muted", text: "Schon fertig? Ändere die Verfassung und beobachte, was passiert." }))), ...bonusView()]
+    : st.akt === "ende" ? endeView() : stationView(st.akt);
+  inhalt.forEach(x => main.append(x));
+  $app.append(main);
+  $app.append(h("div", { class: "zeitleiste", "aria-hidden": "true" }, CONTENT.zeitleiste.map(([j, t]) => h("div", { class: j === "1919" ? "akt" : "" }, h("i"), h("span", {}, h("b", { text: j }), " " + t)))));
+  window.scrollTo(0, y);
+}
+render();
+</script>
+</body>
+</html>
