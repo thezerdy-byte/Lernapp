@@ -1,0 +1,620 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Escape Room: Die Weihnachtswerkstatt</title>
+<style>
+  :root {
+    --navy: #1F3A5F; --text: #1F2A36; --red: #C0392B; --green: #2E8B57; --orange: #D9822B; --brown: #8A5A35;
+    --cream: #FFF8E4; --mint: #E4F2E9; --paper: #FBFCFE; --grid: #DCE5EE;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    height: var(--vh, 100dvh); overflow: hidden; display: flex; flex-direction: column;
+    font-family: "Century Gothic", "Didact Gothic", "Avenir Next", sans-serif; font-size: 20px; line-height: 1.35; color: var(--text);
+    background-color: var(--paper);
+    background-image: linear-gradient(var(--grid) 1px, transparent 1px), linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+    background-size: 20px 20px; touch-action: manipulation;
+  }
+  .hidden { display: none !important; }
+  header { display: flex; align-items: center; gap: 14px; padding: 6px 14px; background: rgba(255,255,255,.92); border-bottom: 3px solid var(--navy); }
+  #title { margin: 0; font-size: 22px; color: var(--navy); user-select: none; -webkit-user-select: none; }
+  #progress { display: flex; gap: 4px; margin-top: 4px; }
+  #progress i { width: 18px; height: 10px; border-radius: 5px; border: 2px solid var(--navy); background: #fff; }
+  #progress i.on { background: var(--green); border-color: var(--green); }
+  #progress i.gap { margin-left: 8px; }
+  .htext { flex: 1; min-width: 0; }
+  #mini { width: 76px; height: 76px; flex: none; border: 2px solid var(--navy); border-radius: 12px; background: #eef4fb; overflow: hidden; }
+  #mini svg { width: 100%; height: 100%; display: block; }
+  #fs { flex: none; width: 56px; height: 56px; padding: 0; font-size: 26px; }
+  main { flex: 1; min-height: 0; overflow: auto; -webkit-overflow-scrolling: touch; padding: 10px 14px; display: flex; flex-direction: column; }
+  .wrap { width: 100%; max-width: 860px; margin: auto; }
+  .card { background: #fff; border: 3px solid var(--navy); border-radius: 22px; padding: 14px 18px; box-shadow: 0 4px 14px rgba(31,58,95,.12); }
+  h2 { margin: 0 0 8px; color: var(--navy); font-size: 26px; }
+  p { margin: 0 0 10px; }
+  .center { text-align: center; }
+  button { font: inherit; font-size: 20px; font-weight: 700; min-height: 56px; min-width: 56px; padding: 8px 20px; border-radius: 16px; border: 2px solid var(--green); background: var(--green); color: #fff; cursor: pointer; }
+  button:active:not(:disabled) { transform: scale(.97); }
+  button:disabled { opacity: .4; cursor: default; }
+  button.ghost { background: #fff; color: var(--navy); border-color: var(--navy); }
+  button.pick { background: #fff; color: var(--text); border-color: var(--navy); font-weight: 400; text-align: left; }
+  button.pick.sel { background: #dbe8f8; border-width: 3px; font-weight: 700; }
+  button.pick.good { background: var(--mint); border-color: var(--green); }
+  button.pick.bad { background: #fbe9e7; border-color: var(--red); }
+  button.tip { background: var(--orange); border-color: var(--orange); }
+  .row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+  .col { display: flex; flex-direction: column; gap: 8px; }
+  .badge { display: inline-grid; place-items: center; min-width: 48px; height: 34px; padding: 0 10px; border-radius: 17px; background: var(--brown); color: #fff; font-weight: 700; margin-right: 8px; vertical-align: middle; font-size: 18px; }
+  .task { font-size: 24px; margin: 4px 0 12px; }
+  input { font: inherit; font-size: 22px; width: 120px; height: 56px; text-align: center; border: 2px solid var(--navy); border-radius: 12px; background: #fff; color: var(--text); }
+  input.op { width: 84px; color: var(--red); font-weight: 700; border-color: var(--red); }
+  input.good { border-color: var(--green); background: var(--mint); }
+  input.bad { border-color: var(--red); background: #fbe9e7; }
+  .unit { font-weight: 700; }
+  .box { border-radius: 14px; padding: 8px 14px; margin-top: 10px; }
+  .tipbox { background: var(--cream); border: 2px solid var(--brown); }
+  .note { background: var(--mint); border: 2px solid var(--green); }
+  .helpbox { background: #eef4fb; border: 2px dashed var(--navy); margin: 0 0 10px; font-size: 19px; }
+  .msg { color: var(--red); font-weight: 700; margin-top: 8px; min-height: 1.3em; }
+  .actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 10px; }
+  .actions .check { margin-left: auto; }
+  table { border-collapse: collapse; background: #fff; }
+  .vt td, .vt th, .kt td, .kt th { border: 2px solid var(--navy); padding: 4px 10px; text-align: center; font-size: 22px; }
+  .vt th, .kt th { background: #eef4fb; color: var(--navy); }
+  .kt td { height: 62px; min-width: 150px; }
+  .kurz { display: flex; justify-content: center; align-items: stretch; gap: 4px; }
+  .arrows { display: grid; grid-template-rows: 62px 62px; align-content: end; padding-bottom: 31px; }
+  .arr { display: flex; align-items: center; gap: 4px; color: var(--red); font-weight: 700; }
+  .arr svg { width: 34px; height: 62px; flex: none; }
+  .arr.right span { min-width: 84px; font-size: 22px; }
+  .line { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 8px; font-size: 22px; }
+  .line .lead { flex: 0 0 100%; color: var(--navy); font-weight: 700; font-size: 18px; }
+  .line b.sign { color: var(--red); }
+  .yn { display: grid; grid-template-columns: 1fr auto auto; gap: 8px; align-items: center; }
+  .doors { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-top: 8px; }
+  .door { display: flex; flex-direction: column; align-items: center; justify-content: flex-start; gap: 6px; min-height: 200px; padding: 14px 8px; border-radius: 80px 80px 14px 14px; border: 4px solid var(--navy); background: #a8703f; color: #fff; text-align: center; }
+  .door .num { width: 52px; height: 52px; border-radius: 50%; background: var(--cream); color: var(--brown); display: grid; place-items: center; font-size: 26px; }
+  .door small { font-size: 16px; font-weight: 400; }
+  .door:disabled { background: #9aa5b1; opacity: .75; }
+  .door.done { background: var(--green); }
+  .digits { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; margin: 8px 0; }
+  .digit { border: 2px solid var(--navy); border-radius: 12px; background: #fff; padding: 4px 14px; text-align: center; }
+  .digit b { display: block; font-size: 28px; }
+  .wheel { display: flex; flex-direction: column; align-items: center; gap: 6px; }
+  .wheel button { width: 78px; }
+  .wheel output { width: 78px; height: 84px; display: grid; place-items: center; font-size: 52px; font-weight: 700; border: 3px solid var(--navy); border-radius: 14px; background: #fff; }
+  .wheel output.good { background: var(--mint); border-color: var(--green); color: var(--green); }
+  .wheel output.bad { background: #fbe9e7; border-color: var(--red); color: var(--red); }
+  .big { font-size: 44px; font-weight: 700; color: var(--navy); }
+  .overlay { position: fixed; inset: 0; background: rgba(31,58,95,.55); display: flex; padding: 12px; z-index: 20; overflow: auto; }
+  .overlay > .card { margin: auto; width: 100%; max-width: 560px; text-align: center; animation: pop .35s ease-out; }
+  .overlay .pic { width: min(300px, 38vh); margin: 0 auto; background: #eef4fb; border-radius: 16px; border: 2px solid var(--navy); }
+  .overlay .pic svg { display: block; width: 100%; height: auto; }
+  @keyframes pop { from { transform: scale(.7); opacity: 0; } }
+  .newpart { transform-origin: 200px 220px; transform-box: view-box; animation: grow .8s ease-out; }
+  @keyframes grow { 0% { opacity: 0; transform: scale(.4); } 70% { transform: scale(1.08); } 100% { opacity: 1; transform: scale(1); } }
+  .lamp { animation: twinkle 1.6s ease-in-out infinite alternate; }
+  @keyframes twinkle { to { opacity: .45; } }
+  .deco { position: fixed; pointer-events: none; z-index: 0; color: #9cb8d8; font-size: 30px; opacity: .7; }
+  header, main { position: relative; z-index: 1; }
+
+  /* Geschenk und Schlussbild */
+  .gift { width: min(280px, 40vh); margin: 0 auto; display: block; overflow: visible; }
+  .gift.open .lid { animation: lid 1s ease-in forwards; }
+  @keyframes lid { to { transform: translate(90px, -220px) rotate(38deg); opacity: 0; } }
+  #finale { position: fixed; inset: 0; z-index: 30; background: #14284a; color: #fff; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 8px; overflow: hidden; }
+  #finale .scene { flex: 1; min-height: 0; width: 100%; }
+  #finale .scene svg { width: 100%; height: 100%; display: block; }
+  #finale h2 { color: #ffd86b; font-size: clamp(24px, 4.5vw, 40px); margin: 6px 0 2px; }
+  #finale p { margin: 2px 0; }
+  .flake { position: absolute; top: -20px; width: 8px; height: 8px; border-radius: 50%; background: #fff; opacity: .8; animation: fall linear infinite; pointer-events: none; }
+  @keyframes fall { to { transform: translate(30px, 110vh); } }
+
+  /* Lehrermodus */
+  .teach table td, .teach table th { border: 1px solid var(--navy); padding: 6px 10px; text-align: left; font-size: 18px; vertical-align: top; }
+
+  @media (orientation: portrait) { .doors { grid-template-columns: repeat(2, 1fr); } .door { min-height: 170px; } }
+  /* Aufgabe: Tipps stehen im Querformat rechts daneben, damit nichts gescrollt werden muss */
+  .tg.has-tips .helpbox { display: none; }
+  @media (orientation: landscape) and (min-width: 900px) {
+    .wrap { max-width: 1080px; }
+    .card { max-width: 900px; margin: auto; }
+    .card.wide { max-width: none; }
+    .tg.has-tips { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 0 16px; align-items: start; }
+    #tipArea { margin-top: 4px; }
+  }
+  @media (max-height: 760px) { #mini { width: 60px; height: 60px; } header { padding-top: 4px; padding-bottom: 4px; } main { padding-top: 6px; padding-bottom: 6px; } .card { padding: 8px 16px; } h2 { font-size: 24px; margin-bottom: 4px; } .task { margin: 2px 0 8px; line-height: 1.25; } .box { margin-top: 6px; padding: 5px 12px; line-height: 1.25; } .helpbox { margin: 0 0 6px; } .msg { margin-top: 4px; } .actions { margin-top: 4px; } .line { margin-bottom: 4px; } .line .lead { line-height: 1.1; } .yn { gap: 4px 8px; line-height: 1.2; } .kt th { padding: 2px 10px; } .door { min-height: 170px; } }
+  @media (orientation: portrait) { .yn { gap: 6px 8px; line-height: 1.2; } .task { line-height: 1.25; } .box { line-height: 1.25; margin-top: 6px; padding: 6px 12px; } .actions { margin-top: 6px; } .msg { margin-top: 4px; } .line { margin-bottom: 4px; } }
+</style>
+</head>
+<body>
+<span class="deco" style="left:6px;bottom:8px" aria-hidden="true">❄</span>
+<span class="deco" style="right:10px;bottom:30px" aria-hidden="true">✦</span>
+<span class="deco" style="right:8px;top:100px" aria-hidden="true">❄</span>
+
+<header>
+  <div id="mini" aria-label="Weihnachtsbild"></div>
+  <div class="htext">
+    <h1 id="title">Die Weihnachtswerkstatt</h1>
+    <div id="progress" aria-label="Fortschritt"></div>
+  </div>
+  <button class="ghost" id="fs" aria-label="Vollbild">⛶</button>
+</header>
+<main id="main"></main>
+<div id="layer"></div>
+
+<script>
+'use strict';
+/* =====================================================================
+   AUFGABEN (hier anpassbar)
+   niveau: 1 = Reproduktion, 2 = Reorganisation, 3 = Transfer (wird nie angezeigt)
+   help:   zusätzliche Hilfe je Differenzierungsstufe 1/2/3 (leer = keine); die Stufe wird nie angezeigt
+   tips:   Tipp 1 (Denkanstoß) und Tipp 2 (Lösungsweg mit Lücke)
+   ===================================================================== */
+const CODE = [7, 2, 4, 9];
+const PIN = '7aM';
+const ROOMS = [
+  { name: 'Der Lebkuchenstand', sub: 'Zuordnungen',
+    tasks: [
+      { id: '1.1', niveau: 1, type: 'num', text: '3 Lebkuchenherzen kosten 4,50 €. Wie viel kosten 6 Lebkuchenherzen?',
+        fields: [{ ans: 9, unit: '€' }], errors: { 2.25: 'Ihr habt halbiert. 6 ist doppelt so viel wie 3.', 7.5: 'Ihr habt 3 € addiert. Bei doppelter Anzahl verdoppelt sich der Preis.' },
+        tips: ['Vergleicht 3 und 6. Was fällt euch auf?', '6 = 3 · 2, also Preis = 4,50 € · ___'],
+        help: { 1: 'Schreibt zuerst auf: 3 Herzen → 4,50 €. Darunter: 6 Herzen → ? €. Wie oft passen die 3 Herzen in die 6 Herzen?', 2: 'Doppelte Anzahl, was passiert mit dem Preis?', 3: '' },
+        note: 'Doppelt so viele → doppelt so teuer.', solution: '9,00 €' },
+      { id: '1.2', niveau: 1, type: 'table', text: 'Plätzchen: Ergänzt die Wertetabelle.',
+        head: ['Stück', 'Preis (€)'], rows: [[5, 1.2], [10, null, '2,40'], [20, 4.8], [30, 7.2]],
+        tips: ['5 ist die Hälfte von 10, 20 ist das Doppelte.', '30 = 10 · 3, also 2,40 € · ___'],
+        help: { 1: 'Geht immer von der Zeile mit 10 Stück aus. Fragt: Wie komme ich von 10 zu 5, zu 20 und zu 30? Rechnet mit dem Preis genauso.', 2: 'Alle Preise könnt ihr aus der Zeile mit 10 Stück berechnen.', 3: '' },
+        note: 'Halb so viele → halber Preis.', solution: '5 Stück: 1,20 € · 20 Stück: 4,80 € · 30 Stück: 7,20 €' },
+      { id: '1.3', niveau: 2, type: 'yesno', text: 'Proportional oder nicht? Tippt für jede Zuordnung „ja“ oder „nein“ an.',
+        items: [['Anzahl Waffeln → Preis (gleiche Waffeln)', 'ja'], ['Alter eines Kindes → Körpergröße', 'nein'], ['Anzahl Christstollen gleicher Sorte → Gewicht', 'ja'], ['Anzahl der Sänger im Chor → Dauer eines Liedes', 'nein']],
+        tips: ['Fragt euch: Wenn ich die erste Größe verdopple, verdoppelt sich dann sicher auch die zweite?', 'Ein Kind mit 10 Jahren ist nicht doppelt so groß wie mit 5 Jahren.'],
+        help: { 1: 'Macht bei jeder Zeile den Test: Nehmt 2 statt 1. Wird die zweite Größe dann auf jeden Fall doppelt so groß? Nur dann: ja.', 2: 'Macht bei jeder Zeile den Verdoppel-Test.', 3: '' },
+        note: 'Nur bei proportionalen Zuordnungen hilft der Dreisatz.', solution: 'ja · nein · ja · nein' }
+    ],
+    final: { q: 'Bei einer proportionalen Zuordnung gilt: Verdoppelt man die eine Größe, dann …',
+      options: [['… halbiert sich die andere Größe.', 3], ['… verdoppelt sich die andere Größe.', 7], ['… bleibt die andere Größe gleich.', 5]] } },
+
+  { name: 'Die Kugelwerkstatt', sub: 'Dreisatz in drei Sätzen',
+    tasks: [
+      { id: '2.1', niveau: 1, type: 'gap', text: 'Füllt den Dreisatz aus.',
+        fields: [{ ans: 5 }, { ans: 1.5 }, { ans: 3 }, { ans: 4.5 }],
+        errors: { 1: { 37.5: 'Teilen, nicht malnehmen! 1 Kugel ist billiger als 5 Kugeln.' } },
+        tips: ['Zuerst den Preis für 1 Kugel. Von 5 auf 1 kommt ihr durch …?', '7,50 € : 5 = ___ €. Dann diesen Preis · 3.'],
+        help: { 1: 'Satz 2: Teilt den Preis durch die Anzahl, die ihr kennt. Satz 3: Nehmt den Preis für 1 Kugel mal die Anzahl, die ihr sucht.', 2: 'Von vielen auf 1, dann von 1 auf die gesuchte Anzahl.', 3: '' },
+        note: 'Satz 2: Rechne immer über die 1.', solution: ': 5 = 1,50 € · 3 = 4,50 €' },
+      { id: '2.2', niveau: 2, type: 'numsentence', text: '4 Packungen Lametta kosten 6,00 €. Wie viel kosten 7 Packungen?',
+        fields: [{ ans: 10.5, unit: '€' }], errors: { 1.5: 'Das ist der Preis für 1 Packung. Rechnet noch weiter bis 7.', 42: 'Ihr habt 6 · 7 gerechnet. Geht zuerst über die 1.' },
+        sentences: [['1 Packung Lametta kostet 10,50 €.', false], ['7 Packungen Lametta kosten 10,50 €.', true], ['Lametta ist teuer.', false]],
+        tips: ['Satz 2: 1 Packung kostet 6,00 € : 4.', '1 Packung kostet 1,50 €. 7 Packungen kosten 1,50 € · ___'],
+        help: { 1: 'Schreibt die drei Sätze ins Heft: Das weiß ich: 4 Packungen → 6,00 €. Rechne über die 1: 1 Packung → ? Das suche ich: 7 Packungen → ?', 2: 'Erst 1 Packung, dann 7 Packungen.', 3: '' },
+        note: 'Zum Dreisatz gehört immer ein Antwortsatz.', solution: '10,50 € · „7 Packungen Lametta kosten 10,50 €.“' },
+      { id: '2.3', niveau: 3, type: 'error', text: 'Findet den Fehler. So hat Stefan gerechnet:',
+        lines: ['4 Tassen Kinderpunsch kosten 10,00 €.', '1 Tasse kostet 10,00 € · 4 = 40,00 €.', '3 Tassen kosten 40,00 € · 3 = 120,00 €.'], wrongLine: 1,
+        fields: [{ ans: 7.5, unit: '€' }],
+        tips: ['Kann 1 Tasse mehr kosten als 4 Tassen?', '10,00 € : 4 = 2,50 €. Dann · 3.'],
+        help: { 1: 'Prüft jede Zeile: Kann das Ergebnis stimmen? Weniger Tassen müssen weniger kosten.', 2: 'Prüft, ob die Ergebnisse überhaupt sinnvoll sind.', 3: '' },
+        note: 'Von vielen auf 1: teilen. Von 1 auf viele: malnehmen.', solution: 'Fehler in Zeile 2 · richtig: 7,50 €' }
+    ],
+    final: { q: 'Warum rechnet man beim Dreisatz über die 1?',
+      options: [['Weil die 1 die kleinste Zahl ist und deshalb immer stimmt.', 6], ['Weil man immer mit 1 malnehmen muss.', 8], ['Von der 1 aus kann ich jede Anzahl ausrechnen.', 2]] } },
+
+  { name: 'Die Sternenbäckerei', sub: 'Kurztabelle',
+    tasks: [
+      { id: '3.1', niveau: 1, type: 'kurz', text: 'Lichterkette: Füllt die Kurztabelle aus. Tragt auch die Rechenzeichen an den Pfeilen ein.',
+        head: ['Länge (m)', 'Preis (€)'], left: [4, 1, 10], first: '6,00', ops: [[':', 4], ['*', 10]],
+        fields: [{ ans: 1.5 }, { ans: 15 }],
+        tips: ['Links und rechts steht immer die gleiche Rechnung.', '6,00 € : 4 = ___ €'],
+        help: { 1: 'Schaut links: Wie kommt ihr von 4 zu 1? Wie von 1 zu 10? Schreibt das Rechenzeichen mit Zahl an den Pfeil, zum Beispiel „: 2“ oder „· 3“.', 2: 'Lest die Rechnung links ab und rechnet rechts genauso.', 3: '' },
+        note: 'Die Pfeile zeigen: links und rechts gleich rechnen.', solution: ': 4 und · 10 · 1,50 € und 15,00 €' },
+      { id: '3.2', niveau: 2, type: 'kurz', text: 'Zimtsterne: Füllt die Kurztabelle aus.',
+        head: ['Zimtsterne', 'Gewicht (g)'], left: [6, 1, 4], first: '90', ops: [[':', 6], ['*', 4]],
+        fields: [{ ans: 15 }, { ans: 60 }], anyError: { 22.5: 'Ihr habt 90 : 4 gerechnet. Geht zuerst über die 1.' },
+        tips: ['Wie viel wiegt 1 Zimtstern?', '90 g : 6 = ___ g'],
+        help: { 1: 'Links: Von 6 zu 1, dann von 1 zu 4. Rechnet auf der rechten Seite genau dasselbe.', 2: 'Zuerst das Gewicht für 1 Zimtstern.', 3: '' },
+        note: 'Der Dreisatz klappt nicht nur mit Euro, auch mit Gramm.', solution: ': 6 und · 4 · 15 g und 60 g' },
+      { id: '3.3', niveau: 2, type: 'headkurz', text: '3 Kerzen kosten 5,40 €. Wie viel kosten 9 Kerzen?',
+        headers: [['Preis (€) | Kerzen', false], ['Kerzen | Preis (€)', true]], headError: 'Die gesuchte Größe steht rechts.',
+        head: ['Kerzen', 'Preis (€)'], left: [3, 1, 9], first: '5,40', ops: [[':', 3], ['*', 9]],
+        fields: [{ ans: 1.8 }, { ans: 16.2 }],
+        tips: ['Gesucht ist der Preis. Er steht rechts.', '5,40 € : 3 = 1,80 €. Dann · 9.'],
+        help: { 1: 'Überlegt zuerst: Was ist gesucht? Diese Größe kommt in die rechte Spalte.', 2: 'Was sucht ihr? Das gehört nach rechts.', 3: '' },
+        note: 'Die gesuchte Größe steht immer rechts.', solution: 'Kerzen | Preis (€) · : 3 und · 9 · 1,80 € und 16,20 €' }
+    ],
+    final: { q: '8 Zimtsterne wiegen 120 g. Wie viel wiegen 5 Zimtsterne?',
+      options: [['60 g', 1], ['75 g', 4], ['96 g', 8]] } },
+
+  { name: 'Der Weihnachtsmarkt', sub: 'Sachaufgaben',
+    tasks: [
+      { id: '4.1', niveau: 2, type: 'num', text: 'Mia hilft am Waffelstand. Für 3 Stunden bekommt sie 19,50 €. Wie viel bekommt sie für 5 Stunden?',
+        fields: [{ ans: 32.5, unit: '€' }],
+        tips: ['Wie viel bekommt Mia für 1 Stunde?', '19,50 € : 3 = 6,50 €. Dann · 5.'],
+        help: { 1: 'Nutzt die drei Sätze: Das weiß ich (3 Stunden). Rechne über die 1 (1 Stunde). Das suche ich (5 Stunden).', 2: 'Rechnet über 1 Stunde.', 3: '' },
+        note: 'Erst den Lohn für 1 Stunde.', solution: '32,50 €' },
+      { id: '4.2', niveau: 3, type: 'compare', text: 'Kinderpunsch: Stand A verkauft 3 Becher für 7,50 €. Stand B verkauft 5 Becher für 11,50 €.',
+        fields: [{ ans: 2.5, unit: '€' }, { ans: 2.3, unit: '€' }, { ans: 9.2, unit: '€' }], better: 'B',
+        tips: ['Vergleichen könnt ihr nur, wenn ihr bei beiden über die 1 rechnet.', '11,50 € : 5 = ___ €'],
+        help: { 1: 'Rechnet für jeden Stand: Gesamtpreis : Anzahl der Becher. So bekommt ihr den Preis für 1 Becher.', 2: 'Vergleicht den Preis für 1 Becher.', 3: '' },
+        note: 'Mit dem Preis für 1 Stück kann man Angebote vergleichen.', solution: 'A: 2,50 € · B: 2,30 € · günstiger: Stand B · 4 Becher: 9,20 €' },
+      { id: '4.3', niveau: 3, type: 'choice', text: 'Profi-Frage: 3 gleich große Kerzen werden gleichzeitig angezündet. Sie brennen 4 Stunden. Wie lange brennen 6 solche Kerzen, wenn man sie gleichzeitig anzündet?',
+        options: [['8 Stunden', 'Vorsicht! Brennt eine Kerze länger, nur weil daneben mehr Kerzen stehen?'], ['4 Stunden', true], ['2 Stunden', 'Hmm. Brennt eine Kerze schneller, wenn daneben mehr Kerzen stehen?']],
+        tips: ['Denkt an eine einzige Kerze. Wie lange brennt sie?', 'Jede Kerze brennt für sich. Mehr Kerzen ändern nichts an der Brenndauer.'],
+        help: { 1: 'Stellt euch die Kerzen auf dem Tisch vor. Prüft zuerst: Ist das überhaupt eine proportionale Zuordnung?', 2: 'Ist das proportional?', 3: '' },
+        note: 'Nicht jede Zuordnung ist proportional. Erst denken, dann rechnen!', solution: '4 Stunden' }
+    ],
+    final: { q: '2 Lebkuchen kosten 3,00 €. Stefan kauft 6 Lebkuchen. Was bezahlt er?',
+      options: [['18,00 €', 1], ['9,00 €', 9], ['6,00 €', 6]] } }
+];
+
+/* ===================== Zustand ===================== */
+const KEY = 'weihnachtswerkstatt-v1';
+const startStufe = (() => { const p = new URLSearchParams(location.search).get('stufe'); return ['1', '2', '3'].includes(p) ? +p : null; })();
+const fresh = () => ({ started: false, solved: 0, digits: [null, null, null, null], tips: {}, codeTries: 0, wheels: [0, 0, 0, 0], done: false, stufe: startStufe || 2, run: 0, badRun: 0, part: {} });
+let S = fresh();
+let testing = false;
+function load() { try { const v = JSON.parse(localStorage.getItem(KEY)); if (v && typeof v.solved === 'number') S = Object.assign(fresh(), v); } catch (e) { /* ohne Speicher weiter */ } if (startStufe) S.stufe = startStufe; }
+function save() { if (testing) return; try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { /* ohne Speicher weiter */ } }
+
+const $ = s => document.querySelector(s);
+const $$ = s => [...document.querySelectorAll(s)];
+const main = $('#main'), layer = $('#layer');
+const taskNo = (r, t) => r * 3 + t;
+const roomTasksDone = r => S.solved >= (r + 1) * 3;
+const roomOpen = r => r === 0 || (roomTasksDone(r - 1) && S.digits[r - 1] !== null);
+const tipCount = () => Object.values(S.tips).reduce((a, b) => a + b, 0);
+
+/* ===================== Eingaben ===================== */
+function parseNum(raw) {
+  const s = String(raw).toLowerCase().replace(/€|euro|stunden|std\.?|\s/g, '').replace(/[gh]$/, '').replace(',', '.');
+  return /^(\d+(\.\d*)?|\.\d+)$/.test(s) ? parseFloat(s) : null;
+}
+const eq = (a, b) => a !== null && Math.abs(a - b) <= 0.001;
+function parseOp(raw) {
+  const m = String(raw).replace(/\s/g, '').replace(',', '.').match(/^([:÷\/·*×•∙⋅xX.])(\d+(\.\d+)?)$/);
+  return m ? [/[:÷\/]/.test(m[1]) ? ':' : '*', parseFloat(m[2])] : null;
+}
+const opOk = (raw, want) => { const o = parseOp(raw); return !!o && o[0] === want[0] && eq(o[1], want[1]); };
+
+/* ===================== Weihnachtsbild (SVG) ===================== */
+function sceneParts() {
+  const ball = (x, y, c) => `<g><rect x="${x - 3}" y="${y - 13}" width="6" height="5" fill="#8a8f98"/><circle cx="${x}" cy="${y}" r="10" fill="${c}"/><circle cx="${x - 3}" cy="${y - 3}" r="3" fill="#fff" opacity=".6"/></g>`;
+  const star = (x, y, r, fill, stroke) => { let p = ''; for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + i * Math.PI / 5, q = i % 2 ? r * .45 : r; p += `${x + q * Math.cos(a)},${y + q * Math.sin(a)} `; } return `<polygon points="${p}" fill="${fill}" stroke="${stroke}" stroke-width="2" stroke-linejoin="round"/>`; };
+  const gift = (x, y, w, h, c, band) => `<g><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="3" fill="${c}"/><rect x="${x + w / 2 - 4}" y="${y}" width="8" height="${h}" fill="${band}"/><rect x="${x - 3}" y="${y - 7}" width="${w + 6}" height="10" rx="2" fill="${c}" stroke="${band}" stroke-width="2"/><path d="M${x + w / 2} ${y - 7}c-16-18-24 2 0 0c24 2 16-18 0 0" fill="none" stroke="${band}" stroke-width="4"/></g>`;
+  const chain = ['M145 150Q200 185 255 142', 'M125 218Q200 262 276 212', 'M105 292Q200 342 296 288'];
+  const lamps = [[160, 160], [185, 168], [212, 166], [238, 154], [142, 230], [170, 241], [200, 244], [232, 238], [260, 224], [125, 304], [157, 316], [192, 322], [228, 319], [260, 309], [284, 297]];
+  return [
+    '<rect x="184" y="316" width="32" height="52" rx="3" fill="#8A5A35"/>',
+    '<path d="M82 328L200 218L318 328Z" fill="#23704a" stroke="#1b5a3b" stroke-width="4" stroke-linejoin="round"/>',
+    '<path d="M108 258L200 152L292 258Z" fill="#2E8B57" stroke="#1b5a3b" stroke-width="4" stroke-linejoin="round"/><path d="M135 188L200 82L265 188Z" fill="#37a067" stroke="#1b5a3b" stroke-width="4" stroke-linejoin="round"/>',
+    ball(182, 140, '#C0392B') + ball(238, 238, '#C0392B') + ball(140, 306, '#C0392B'),
+    ball(216, 176, '#e8b324') + ball(152, 240, '#e8b324') + ball(228, 300, '#e8b324'),
+    ball(200, 118, '#2f6bd1') + ball(196, 206, '#2f6bd1') + ball(180, 288, '#2f6bd1') + ball(272, 312, '#2f6bd1'),
+    chain.map(d => `<path d="${d}" fill="none" stroke="#14351f" stroke-width="3"/>`).join(''),
+    lamps.map((l, i) => `<g class="lamp" style="animation-delay:${(i % 5) * .3}s"><circle cx="${l[0]}" cy="${l[1] + 4}" r="9" fill="#fff3a0" opacity=".45"/><circle cx="${l[0]}" cy="${l[1] + 4}" r="4.5" fill="#ffe04a"/></g>`).join(''),
+    [[170, 172], [244, 200], [120, 318], [212, 270], [248, 282]].map(p => star(p[0], p[1], 13, '#b97a3f', '#fff3df')).join(''),
+    gift(92, 342, 56, 42, '#C0392B', '#ffd86b'),
+    gift(240, 346, 62, 38, '#2f6bd1', '#fff') + gift(306, 356, 38, 28, '#D9822B', '#fff') + gift(52, 360, 30, 24, '#2E8B57', '#ffd86b'),
+    '<circle cx="200" cy="66" r="34" fill="#ffe9a0" opacity=".5"/>' + star(200, 68, 28, '#f4b912', '#b8860b')
+  ];
+}
+const PARTS = sceneParts();
+function sceneSVG(n, animate) {
+  const ghost = '<path d="M200 82L265 188H245L292 258H270L318 328H216V368H184V328H82L130 258H108L155 188H135Z" fill="none" stroke="#9fb4cc" stroke-width="3" stroke-dasharray="8 8"/>';
+  return `<svg viewBox="30 28 340 370" aria-hidden="true">${n < 3 ? ghost : ''}<path d="M30 386H370" stroke="#b9cbe0" stroke-width="4"/>${PARTS.slice(0, n).map((p, i) => `<g class="${animate && i === n - 1 ? 'newpart' : ''}">${p}</g>`).join('')}</svg>`;
+}
+function person(x, hair, body, long) {
+  return `<g transform="translate(${x} 0)">${long ? `<path d="M-30 262q-6 52 6 62h48q12-10 6-62z" fill="${hair}"/>` : ''}<rect x="-16" y="340" width="12" height="46" rx="5" fill="#34425a"/><rect x="4" y="340" width="12" height="46" rx="5" fill="#34425a"/><path d="M-30 350q2-58 30-58t30 58z" fill="${body}"/><path d="M-22 312l-20 22M22 312l18-30" stroke="${body}" stroke-width="11" stroke-linecap="round"/><circle cx="-43" cy="336" r="6" fill="#f3c9a5"/><circle cx="41" cy="280" r="6" fill="#f3c9a5"/><circle cy="268" r="25" fill="#f3c9a5"/><path d="M-25 262q2-30 25-30t25 30q-25-14-50 0z" fill="${hair}"/><circle cx="-9" cy="268" r="3" fill="#26303d"/><circle cx="9" cy="268" r="3" fill="#26303d"/><path d="M-10 279q10 9 20 0" fill="none" stroke="#26303d" stroke-width="2.5" stroke-linecap="round"/><path d="M-24 252Q-4 205 30 226L24 252Z" fill="#C0392B"/><rect x="-27" y="246" width="54" height="9" rx="4" fill="#fff"/><circle cx="31" cy="227" r="6" fill="#fff"/><rect x="-16" y="291" width="32" height="9" rx="4" fill="#ffd86b"/></g>`;
+}
+function finalSVG() {
+  return `<svg viewBox="-130 20 660 390" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Fertiges Weihnachtsbild mit Stefan und Mia">
+    <rect x="-130" y="20" width="660" height="390" rx="18" fill="#1d3a66"/>
+    ${[[-90, 60], [-20, 120], [40, 55], [110, 100], [300, 60], [360, 130], [440, 70], [480, 180], [-60, 190]].map(p => `<circle cx="${p[0]}" cy="${p[1]}" r="2.5" fill="#fff"/>`).join('')}
+    <circle cx="450" cy="105" r="26" fill="#fdf1c1"/><circle cx="462" cy="97" r="24" fill="#1d3a66"/>
+    <path d="M-130 378Q60 358 200 378T530 372V392q0 18-18 18H-112q-18 0-18-18Z" fill="#eef5ff"/>
+    ${PARTS.join('')}${person(-35, '#6b4423', '#2f6bd1', false)}${person(430, '#3a2a1c', '#2E8B57', true)}
+    <text x="-35" y="402" text-anchor="middle" font-size="18" font-weight="700" fill="#1F3A5F">Stefan</text><text x="430" y="402" text-anchor="middle" font-size="18" font-weight="700" fill="#1F3A5F">Mia</text>
+  </svg>`;
+}
+
+/* ===================== Kopfzeile ===================== */
+function header() {
+  $('#mini').innerHTML = sceneSVG(S.solved);
+  $('#progress').innerHTML = Array.from({ length: 12 }, (_, i) => `<i class="${i < S.solved ? 'on' : ''}${i && i % 3 === 0 ? ' gap' : ''}"></i>`).join('');
+}
+function view(html) { layer.innerHTML = ''; main.innerHTML = `<div class="wrap">${html}</div>`; main.scrollTop = 0; header(); }
+
+/* ===================== Start und Raumübersicht ===================== */
+function showIntro() {
+  view(`<div class="card center"><h2>Die Weihnachtswerkstatt</h2>
+    <p>Stefan und Mia helfen auf dem Weihnachtsmarkt. Doch die Tür zur <b>Geschenkewerkstatt</b> ist zu! Sie hat ein <b>Zahlenschloss mit 4 Ziffern</b>.</p>
+    <p>In jedem der vier Räume findet ihr eine Ziffer. Mit jeder gelösten Aufgabe wächst euer Weihnachtsbild.</p>
+    <p>Arbeitet zu zweit. Ihr habt etwa 35 Minuten.</p>
+    <button id="start">Los geht’s</button>
+    <p style="margin:12px 0 0"><b>Rechnet jede Aufgabe auch im Heft – mit Dreisatz oder Kurztabelle.</b></p></div>`);
+  $('#start').onclick = () => { S.started = true; save(); showRooms(); };
+}
+function showRooms() {
+  const doors = ROOMS.map((R, r) => {
+    const open = roomOpen(r), done = S.digits[r] !== null;
+    const state = done ? `Ziffer: ${S.digits[r]}` : !open ? 'gesperrt' : roomTasksDone(r) ? 'Schlussfrage offen' : 'offen';
+    return `<button class="door${done ? ' done' : ''}" data-r="${r}" ${open ? '' : 'disabled'}><span class="num">${r + 1}</span><span>${R.name}</span><small>${open ? R.sub : '🔒'}</small><small><b>${state}</b></small></button>`;
+  }).join('');
+  const all = S.digits.every(d => d !== null) && S.solved === 12;
+  view(`<div class="card center"><h2>Die vier Räume</h2><div class="doors">${doors}</div>
+    <div class="actions" style="justify-content:center">${all ? '<button id="toLock">Zum Zahlenschloss 🔒</button>' : ''}${S.done ? '<button class="ghost" id="toEnd">Weihnachtsbild ansehen</button>' : ''}</div></div>`);
+  $$('.door').forEach(b => b.onclick = () => openRoom(+b.dataset.r));
+  if (all) $('#toLock').onclick = showLock;
+  if (S.done) $('#toEnd').onclick = showFinale;
+}
+function openRoom(r) {
+  if (!roomOpen(r)) return;
+  if (!roomTasksDone(r)) showTask(r, S.solved - r * 3);
+  else showFinalQ(r);
+}
+
+/* ===================== Aufgaben ===================== */
+const inp = (i, cls = '', label = 'Eingabe') => `<input data-i="${i}" class="${cls}" inputmode="decimal" autocomplete="off" aria-label="${label}">`;
+const opInp = i => `<input data-op="${i}" class="op" inputmode="text" autocomplete="off" autocorrect="off" autocapitalize="off" placeholder="…" aria-label="Rechenzeichen am Pfeil">`;
+const arc = right => `<svg viewBox="0 0 34 62" aria-hidden="true"><path d="${right ? 'M4 6Q32 31 6 54' : 'M30 6Q2 31 28 54'}" fill="none" stroke="#C0392B" stroke-width="3.5"/><path d="${right ? 'M5 55l11-2-5-9z' : 'M29 55l-11-2 5-9z'}" fill="#C0392B"/></svg>`;
+function kurzHTML(t) {
+  return `<div class="kurz">
+    <div class="arrows">${[0, 1].map(i => `<div class="arr">${opInp(i)}${arc(false)}</div>`).join('')}</div>
+    <table class="kt"><tr><th>${t.head[0]}</th><th>${t.head[1]}</th></tr>
+      <tr><td>${t.left[0]}</td><td>${t.first}</td></tr><tr><td>${t.left[1]}</td><td>${inp(0)}</td></tr><tr><td>${t.left[2]}</td><td>${inp(1)}</td></tr></table>
+    <div class="arrows">${[0, 1].map(i => `<div class="arr right">${arc(true)}<span data-mirror="${i}"></span></div>`).join('')}</div>
+  </div>`;
+}
+function bodyHTML(t) {
+  const part = S.part[t.id] || 0;
+  switch (t.type) {
+    case 'num': return `<div class="line">${inp(0)}<span class="unit">€</span></div>`;
+    case 'table': return `<table class="vt"><tr><th>${t.head[0]}</th>${t.rows.map(r => `<th>${r[0]}</th>`).join('')}</tr><tr><th>${t.head[1]}</th>${(() => { let k = 0; return t.rows.map(r => `<td>${r[1] === null ? r[2] : inp(k++)}</td>`).join(''); })()}</tr></table>`;
+    case 'yesno': return `<div class="yn">${t.items.map((it, i) => `<span>${it[0]}</span><button class="pick" data-yn="${i}" data-v="ja">ja</button><button class="pick" data-yn="${i}" data-v="nein">nein</button>`).join('')}</div>`;
+    case 'gap': return `<div class="line"><span class="lead">Das weiß ich:</span>5 Christbaumkugeln kosten 7,50 €.</div>
+      <div class="line"><span class="lead">Rechne über die 1:</span>1 Kugel kostet 7,50 € <b class="sign">:</b> ${inp(0, 'op', 'geteilt durch')} = ${inp(1)} €</div>
+      <div class="line"><span class="lead">Das suche ich:</span>3 Kugeln kosten 1,50 € <b class="sign">·</b> ${inp(2, 'op', 'mal')} = ${inp(3)} €</div>`;
+    case 'numsentence': return part === 0 ? `<div class="line">${inp(0)}<span class="unit">€</span></div>`
+      : `<p>Richtig: <b>10,50 €</b>. Welcher Antwortsatz passt?</p><div class="col">${t.sentences.map((s, i) => `<button class="pick" data-pick="${i}">${s[0]}</button>`).join('')}</div>`;
+    case 'error': return part === 0 ? `<p><b>In welcher Zeile macht Stefan den Fehler?</b> Tippt sie an.</p><div class="col">${t.lines.map((l, i) => `<button class="pick" data-pick="${i}">Zeile ${i + 1}: ${l}</button>`).join('')}</div>`
+      : `<div class="col" style="font-size:19px">${t.lines.map((l, i) => `<div${i === t.wrongLine ? ' style="color:var(--red)"' : ''}>Zeile ${i + 1}: ${l}</div>`).join('')}</div><div class="line" style="margin-top:10px"><b>Rechnet richtig:</b> 3 Tassen kosten ${inp(0)} €.</div>`;
+    case 'kurz': return kurzHTML(t);
+    case 'headkurz': return part === 0 ? `<p><b>Welche Kopfzeile ist richtig?</b></p><div class="row">${t.headers.map((h, i) => `<button class="pick" data-pick="${i}">${h[0]}</button>`).join('')}</div>` : kurzHTML(t);
+    case 'compare': return part === 0 ? `<p><b>a)</b> Wie viel kostet 1 Becher?</p><div class="line">Stand A: ${inp(0)} €</div><div class="line">Stand B: ${inp(1)} €</div>`
+      : part === 1 ? '<p>Stand A: 2,50 € pro Becher · Stand B: 2,30 € pro Becher</p><p><b>b)</b> Welcher Stand ist günstiger?</p><div class="row"><button class="pick" data-pick="A">Stand A</button><button class="pick" data-pick="B">Stand B</button></div>'
+      : '<p>Stand A: 2,50 € pro Becher · Stand B: 2,30 € pro Becher</p>' + `<div class="line"><b>c)</b> Stefan kauft 4 Becher am günstigeren Stand. Er bezahlt ${inp(2)} €.</div>`;
+    case 'choice': return `<div class="row">${t.options.map((o, i) => `<button class="pick" data-pick="${i}">${o[0]}</button>`).join('')}</div>`;
+  }
+}
+const GENERAL = 'Noch nicht. Prüft eure Rechnung im Heft.';
+const needsButton = (t, part) => !(t.type === 'choice' || (t.type === 'error' && part === 0) || (t.type === 'headkurz' && part === 0) || (t.type === 'numsentence' && part === 1) || (t.type === 'compare' && part === 1));
+
+let cur = null;   // { r, i, t }
+function showTask(r, i) {
+  const t = ROOMS[r].tasks[i];
+  cur = { r, i, t, tried: false, help: t.help[S.stufe] };
+  drawTask('');
+}
+function drawTask(msg) {
+  const { r, i, t, help } = cur, part = S.part[t.id] || 0, used = S.tips[t.id] || 0;
+  view(`<div class="card${used ? ' wide' : ''}">
+    <div class="row" style="justify-content:space-between"><span><span class="badge">${t.id}</span><b>${ROOMS[r].name}</b> · Aufgabe ${i + 1} von 3</span><button class="ghost" id="back">Räume</button></div>
+    <div class="tg${used ? ' has-tips' : ''}"><div><p class="task">${t.text}</p>
+    ${help ? `<div class="box helpbox">${help}</div>` : ''}
+    <div id="body">${bodyHTML(t)}</div>
+    <div class="msg" id="msg" role="status">${msg}</div>
+    <div class="actions"><button class="tip" id="tip1">Tipp 1</button><button class="tip" id="tip2" ${used ? '' : 'disabled'}>Tipp 2</button>${needsButton(t, part) ? '<button class="check" id="check">Prüfen</button>' : ''}</div></div>
+    <div id="tipArea">${used >= 1 ? `<div class="box tipbox"><b>Tipp 1:</b> ${t.tips[0]}</div>` : ''}${used >= 2 ? `<div class="box tipbox"><b>Tipp 2:</b> ${t.tips[1]}</div>` : ''}</div></div>
+  </div>`);
+  $('#back').onclick = showRooms;
+  $('#tip1').onclick = () => useTip(1);
+  $('#tip2').onclick = () => useTip(2);
+  if ($('#check')) $('#check').onclick = checkTask;
+  $$('[data-yn]').forEach(b => b.onclick = () => { $$(`[data-yn="${b.dataset.yn}"]`).forEach(x => x.classList.remove('sel')); b.classList.add('sel'); });
+  $$('[data-pick]').forEach(b => b.onclick = () => pick(b));
+  $$('[data-op]').forEach(o => o.addEventListener('input', () => { const m = $(`[data-mirror="${o.dataset.op}"]`); if (m) m.textContent = o.value; }));
+  $$('#body input').forEach(x => x.addEventListener('keydown', e => { if (e.key === 'Enter') checkTask(); }));
+}
+function useTip(n) {
+  const t = cur.t, used = S.tips[t.id] || 0;
+  if (n <= used || n > used + 1) return;
+  S.tips[t.id] = n; save();
+  $('#tipArea').insertAdjacentHTML('beforeend', `<div class="box tipbox"><b>Tipp ${n}:</b> ${t.tips[n - 1]}</div>`);
+  $('#tip2').disabled = false;
+  $('.tg').classList.add('has-tips'); $('.tg').parentElement.classList.add('wide');
+  $('#tipArea').lastElementChild.scrollIntoView({ block: 'nearest' });
+}
+/* stille Anpassung der Hilfen: 3 Treffer im ersten Versuch → weniger Hilfe, 2 Fehlversuche in Folge → mehr Hilfe */
+function track(ok) {
+  if (ok) { S.badRun = 0; if (!cur.tried && ++S.run >= 3) { S.run = 0; S.stufe = Math.min(3, S.stufe + 1); } }
+  else { cur.tried = true; S.run = 0; if (++S.badRun >= 2) { S.badRun = 0; S.stufe = Math.max(1, S.stufe - 1); cur.help = cur.t.help[S.stufe]; } }
+  save();
+}
+function fail(text) {
+  const had = cur.help; track(false);
+  $('#msg').textContent = text || GENERAL;
+  if (cur.help && cur.help !== had) { if ($('.helpbox')) $('.helpbox').textContent = cur.help; else $('.task').insertAdjacentHTML('afterend', `<div class="box helpbox">${cur.help}</div>`); }
+}
+function nextPart() { S.part[cur.t.id] = (S.part[cur.t.id] || 0) + 1; save(); drawTask(''); }
+function pick(b) {
+  const t = cur.t, part = S.part[t.id] || 0, v = b.dataset.pick;
+  $$('[data-pick]').forEach(x => x.classList.remove('bad'));
+  const wrong = msg => { b.classList.add('bad'); fail(msg); };
+  if (t.type === 'choice') return t.options[v][1] === true ? solved() : wrong(t.options[v][1]);
+  if (t.type === 'numsentence') return t.sentences[v][1] ? solved() : wrong();
+  if (t.type === 'error') return +v === t.wrongLine ? (track(true), nextPart()) : wrong();
+  if (t.type === 'headkurz') return t.headers[v][1] ? (track(true), nextPart()) : wrong(t.headError);
+  if (t.type === 'compare' && part === 1) return v === t.better ? (track(true), nextPart()) : wrong();
+}
+function checkTask() {
+  if (!$('#check')) return;
+  const t = cur.t, part = S.part[t.id] || 0;
+  if (t.type === 'yesno') {
+    const sel = t.items.map((_, i) => $(`[data-yn="${i}"].sel`));
+    if (sel.some(s => !s)) { $('#msg').textContent = 'Wählt bei jeder Zeile „ja“ oder „nein“.'; return; }
+    return sel.every((s, i) => s.dataset.v === t.items[i][1]) ? solved() : fail();
+  }
+  const inputs = $$('#body input[data-i]'), ops = $$('#body input[data-op]');
+  if ([...inputs, ...ops].some(x => !x.value.trim())) { $('#msg').textContent = 'Füllt zuerst alle Felder aus.'; return; }
+  let allOk = true, message = '';
+  inputs.forEach(x => {
+    const i = +x.dataset.i, v = parseNum(x.value), ok = eq(v, t.fields[i].ans);
+    x.className = x.className.replace(/ ?(good|bad)/g, '') + (ok ? ' good' : ' bad');
+    if (!ok) {
+      allOk = false;
+      const table = t.anyError || (t.errors && (t.type === 'gap' ? t.errors[i] : t.errors));
+      if (table) for (const k in table) if (eq(v, +k)) message = table[k];
+    }
+  });
+  ops.forEach(x => { const ok = opOk(x.value, t.ops[+x.dataset.op]); x.className = 'op ' + (ok ? 'good' : 'bad'); if (!ok) { allOk = false; if (!message) message = 'Prüft die Rechenzeichen an den Pfeilen, zum Beispiel „: 2“ oder „· 3“.'; } });
+  if (!allOk) return fail(message);
+  if (t.type === 'numsentence' && part === 0) { track(true); return nextPart(); }
+  if (t.type === 'compare' && part === 0) { track(true); return nextPart(); }
+  solved();
+}
+function solved() {
+  const { r, i, t } = cur;
+  if (taskNo(r, i) !== S.solved) return;
+  if (document.activeElement) document.activeElement.blur();
+  track(true);
+  S.solved++; delete S.part[t.id]; save(); header();
+  layer.innerHTML = `<div class="overlay"><div class="card"><h2>⭐ Richtig! ⭐</h2><div class="pic">${sceneSVG(S.solved, true)}</div>
+    <div class="box note">${t.note}</div><div class="actions" style="justify-content:center"><button id="next">${i < 2 ? 'Nächste Aufgabe' : 'Zur Schlussfrage'}</button></div></div></div>`;
+  $('#next').onclick = () => i < 2 ? showTask(r, i + 1) : showFinalQ(r);
+}
+
+/* ===================== Schlussfragen: bewusst ohne richtig/falsch ===================== */
+function showFinalQ(r, fromLock) {
+  const F = ROOMS[r].final;
+  view(`<div class="card"><div class="row" style="justify-content:space-between"><span><span class="badge">Raum ${r + 1}</span><b>Schlussfrage</b></span><button class="ghost" id="back">${fromLock ? 'Zum Schloss' : 'Räume'}</button></div>
+    <p class="task">${F.q}</p><div class="col">${F.options.map((o, i) => `<button class="pick" data-f="${i}">${o[0]}</button>`).join('')}</div></div>`);
+  $('#back').onclick = fromLock ? showLock : showRooms;
+  $$('[data-f]').forEach(b => b.onclick = () => {
+    S.digits[r] = F.options[+b.dataset.f][1]; S.wheels[r] = S.digits[r]; save(); header();
+    const last = S.digits.every(d => d !== null) && S.solved === 12;
+    view(`<div class="card center"><h2>Eure Ziffer für Raum ${r + 1}:</h2><div class="big">${S.digits[r]}</div><p>Die Ziffer ist im Code-Feld gespeichert.</p>
+      <div class="actions" style="justify-content:center"><button class="ghost" id="rooms">Zu den Räumen</button>${last ? '<button id="lock">Zum Zahlenschloss 🔒</button>' : ''}</div></div>`);
+    $('#rooms').onclick = showRooms; if (last) $('#lock').onclick = showLock;
+  });
+}
+
+/* ===================== Zahlenschloss ===================== */
+function showLock(msg) {
+  msg = typeof msg === 'string' ? msg : '';
+  const mark = !!msg && S.codeTries >= 2;
+  const cls = i => mark ? (S.wheels[i] === CODE[i] ? 'good' : 'bad') : '';
+  view(`<div class="card center"><h2>Das Zahlenschloss</h2>
+    <div class="digits">${S.digits.map((d, i) => `<div class="digit">Raum ${i + 1}<b>${d}</b></div>`).join('')}</div>
+    <div class="digits">${S.wheels.map((w, i) => `<div class="wheel"><button class="ghost" data-w="${i}" data-d="1" aria-label="Ziffer ${i + 1} höher">▲</button><output class="${cls(i)}">${w}</output><button class="ghost" data-w="${i}" data-d="-1" aria-label="Ziffer ${i + 1} niedriger">▼</button></div>`).join('')}</div>
+    <div class="msg" id="msg" role="status">${msg}</div>
+    ${mark ? `<div class="actions" style="justify-content:center">${S.wheels.map((w, i) => w !== CODE[i] ? `<button class="ghost" data-again="${i}">Schlussfrage Raum ${i + 1} wiederholen</button>` : '').join('')}</div>` : ''}
+    <div class="actions" style="justify-content:center"><button class="ghost" id="rooms">Zu den Räumen</button><button id="open">Schloss öffnen</button></div></div>`);
+  $$('[data-w]').forEach(b => b.onclick = () => {
+    const i = +b.dataset.w; S.wheels[i] = (S.wheels[i] + +b.dataset.d + 10) % 10; save();
+    const o = $$('.wheel output')[i]; o.textContent = S.wheels[i]; o.className = ''; $('#msg').textContent = '';
+  });
+  $$('[data-again]').forEach(b => b.onclick = () => showFinalQ(+b.dataset.again, true));
+  $('#rooms').onclick = showRooms;
+  $('#open').onclick = () => {
+    if (S.wheels.every((w, i) => w === CODE[i])) { S.done = true; save(); return showGift(); }
+    S.codeTries++; save();
+    showLock(S.codeTries === 1 ? 'Das Schloss bleibt zu. Mindestens eine Ziffer stimmt nicht.' : 'Rote Ziffern stimmen nicht. Wiederholt die Schlussfrage in diesem Raum.');
+  };
+}
+
+/* ===================== Geschenk und Schlussbild ===================== */
+function showGift() {
+  view(`<div class="card center"><h2>Das Schloss springt auf!</h2><p>Tippt auf das Geschenk.</p>
+    <button class="ghost" id="gift" style="border:0;background:none" aria-label="Geschenk öffnen"><svg class="gift" viewBox="0 0 200 200"><rect x="35" y="85" width="130" height="100" rx="6" fill="#C0392B"/><rect x="88" y="85" width="24" height="100" fill="#ffd86b"/><g class="lid"><rect x="25" y="60" width="150" height="32" rx="5" fill="#d9493a"/><rect x="88" y="60" width="24" height="32" fill="#ffd86b"/><path d="M100 60c-45-55-72 8 0 0c72 8 45-55 0 0" fill="none" stroke="#ffd86b" stroke-width="10"/></g></svg></button></div>`);
+  $('#gift').onclick = () => { $('#gift').disabled = true; $('#gift').style.opacity = 1; $('.gift').classList.add('open'); setTimeout(showFinale, testing ? 0 : 1100); };
+}
+function showFinale() {
+  const flakes = Array.from({ length: 40 }, () => `<span class="flake" style="left:${Math.random() * 100}%;animation-duration:${6 + Math.random() * 8}s;animation-delay:-${Math.random() * 12}s;transform:scale(${.5 + Math.random()})"></span>`).join('');
+  layer.innerHTML = `<div id="finale">${flakes}<div class="scene">${finalSVG()}</div><h2>Geschafft! Frohe Weihnachten, 7aM!</h2><p>Ihr habt <b>${tipCount()}</b> Tipps gebraucht.</p><p>Zeigt mir euer Bild und euer Heft.</p><button class="ghost" id="close" style="margin-top:6px;position:relative">Zurück zu den Räumen</button></div>`;
+  $('#close').onclick = showRooms;
+}
+
+/* ===================== Lehrermodus (5-mal auf den Titel tippen) ===================== */
+let taps = [];
+$('#title').addEventListener('click', () => {
+  const now = Date.now(); taps = taps.filter(x => now - x < 3000); taps.push(now);
+  if (taps.length >= 5) { taps = []; askPin(); }
+});
+function askPin() {
+  layer.innerHTML = `<div class="overlay"><div class="card"><h2>Lehrermodus</h2><p>PIN eingeben:</p><input id="pin" type="password" autocomplete="off" autocorrect="off" autocapitalize="off" aria-label="PIN"><div class="msg" id="pmsg"></div><div class="actions" style="justify-content:center"><button class="ghost" id="cancel">Abbrechen</button><button id="ok">Öffnen</button></div></div></div>`;
+  const go = () => $('#pin').value.trim() === PIN ? showTeacher(0) : ($('#pmsg').textContent = 'Falsche PIN.');
+  $('#ok').onclick = go; $('#pin').onkeydown = e => { if (e.key === 'Enter') go(); };
+  $('#cancel').onclick = () => { layer.innerHTML = ''; };
+  $('#pin').focus();
+}
+function showTeacher(r) {
+  const R = ROOMS[r], F = R.final, right = F.options.find(o => o[1] === CODE[r]);
+  view(`<div class="card teach"><h2>Lehrermodus · Code ${CODE.join(' – ')}</h2>
+    <div class="row">${ROOMS.map((_, i) => `<button class="${i === r ? '' : 'ghost'}" data-page="${i}">Raum ${i + 1}</button>`).join('')}</div>
+    <p style="margin-top:10px"><b>${R.name}</b> (${R.sub})</p>
+    <table>${R.tasks.map(t => `<tr><th>${t.id}</th><td>${t.text}</td><td><b>${t.solution}</b></td></tr>`).join('')}<tr><th>Schlussfrage</th><td>${F.q}</td><td><b>${right[0]} → Ziffer ${CODE[r]}</b></td></tr></table>
+    <div class="actions"><button class="ghost" id="reset">Fortschritt zurücksetzen</button><button class="ghost" id="end">Direkt zum Schlussbild</button><button class="check" id="leave">Schließen</button></div></div>`);
+  $$('[data-page]').forEach(b => b.onclick = () => showTeacher(+b.dataset.page));
+  let sure = false;
+  $('#reset').onclick = () => { if (!sure) { sure = true; $('#reset').textContent = 'Wirklich löschen? Nochmal tippen'; return; } S = fresh(); save(); showIntro(); };
+  $('#end').onclick = showFinale;
+  $('#leave').onclick = () => S.started ? showRooms() : showIntro();
+}
+
+/* ===================== Vollbild und Bildschirmtastatur ===================== */
+const de = document.documentElement;
+if (!(de.requestFullscreen || de.webkitRequestFullscreen)) $('#fs').classList.add('hidden');
+$('#fs').onclick = () => {
+  const on = document.fullscreenElement || document.webkitFullscreenElement;
+  const f = on ? (document.exitFullscreen || document.webkitExitFullscreen) : (de.requestFullscreen || de.webkitRequestFullscreen);
+  try { const p = f.call(on ? document : de); if (p && p.catch) p.catch(() => {}); } catch (e) { /* nicht unterstützt */ }
+};
+const vv = window.visualViewport;
+function fit() { if (vv && vv.scale <= 1.01) { de.style.setProperty('--vh', vv.height + 'px'); window.scrollTo(0, 0); } }
+if (vv) { vv.addEventListener('resize', () => { fit(); keepVisible(); }); fit(); }
+function keepVisible() { const a = document.activeElement; if (a && a.tagName === 'INPUT') a.scrollIntoView({ block: 'center' }); }
+document.addEventListener('focusin', e => { if (e.target.tagName === 'INPUT') setTimeout(keepVisible, 300); });
+
+/* ===================== Selbsttest: runSelfTest() in der Konsole ===================== */
+function runSelfTest() {
+  const backup = JSON.stringify(S), errors = [];
+  const check = (name, cond) => { if (!cond) errors.push(name); };
+  testing = true;
+  try {
+    ['7,5', '7.50', '7,50 €', ' 7,50'].forEach(x => check('Eingabe „' + x + '“', eq(parseNum(x), 7.5)));
+    check('Eingabe 9', eq(parseNum('9'), 9)); check('Eingabe 15 g', eq(parseNum('15 g'), 15)); check('Eingabe Unsinn', parseNum('abc') === null);
+    [[':4', [':', 4]], [': 4', [':', 4]], ['·10', ['*', 10]], ['*10', ['*', 10]], ['x10', ['*', 10]]].forEach(([x, w]) => check('Zeichen ' + x, opOk(x, w)));
+    S = fresh(); S.started = true;
+    const fill = (sel, v) => { const el = $(sel); el.value = v; el.dispatchEvent(new Event('input')); };
+    const de2 = n => String(n).replace('.', ',');
+    ROOMS.forEach((R, r) => {
+      R.tasks.forEach((t, i) => {
+        showTask(r, i);
+        const fields = () => { $$('#body input[data-i]').forEach(x => fill(`#body input[data-i="${x.dataset.i}"]`, de2(t.fields ? t.fields[+x.dataset.i].ans : t.rows.filter(q => q[1] !== null)[+x.dataset.i][1]))); if (t.ops) t.ops.forEach((o, k) => fill(`[data-op="${k}"]`, (o[0] === ':' ? ': ' : '· ') + o[1])); $('#check').click(); };
+        if (t.type === 'table') { t.fields = t.rows.filter(q => q[1] !== null).map(q => ({ ans: q[1] })); }
+        if (t.type === 'yesno') { t.items.forEach((it, k) => $(`[data-yn="${k}"][data-v="${it[1]}"]`).click()); $('#check').click(); }
+        else if (t.type === 'choice') $(`[data-pick="${t.options.findIndex(o => o[1] === true)}"]`).click();
+        else if (t.type === 'numsentence') { fields(); $(`[data-pick="${t.sentences.findIndex(s => s[1])}"]`).click(); }
+        else if (t.type === 'error') { $(`[data-pick="${t.wrongLine}"]`).click(); fields(); }
+        else if (t.type === 'headkurz') { $(`[data-pick="${t.headers.findIndex(h => h[1])}"]`).click(); fields(); }
+        else if (t.type === 'compare') { fields(); $(`[data-pick="${t.better}"]`).click(); fields(); }
+        else fields();
+        check('Aufgabe ' + t.id, S.solved === taskNo(r, i) + 1);
+      });
+      showFinalQ(r); $(`[data-f="${R.final.options.findIndex(o => o[1] === CODE[r])}"]`).click();
+      check('Schlussfrage Raum ' + (r + 1), S.digits[r] === CODE[r]);
+    });
+    showLock(); $('#open').click(); check('Zahlenschloss', S.done);
+  } catch (e) { errors.push('Abbruch: ' + e.message); }
+  testing = false; S = Object.assign(fresh(), JSON.parse(backup)); S.started ? showRooms() : showIntro();
+  const result = errors.length ? 'FEHLER: ' + errors.join(', ') : 'Selbsttest bestanden: 12 Aufgaben, 4 Schlussfragen, Zahlenschloss, Eingabeformate.';
+  console.log(result);
+  return result;
+}
+
+load();
+S.done ? showFinale() : S.started ? showRooms() : showIntro();
+</script>
+</body>
+</html>
