@@ -105,10 +105,11 @@
   .schema .kasten.volk small { color: var(--text); font-size: 1.6cqw; }
   .schema .kasten.fest { background: var(--creme); border-color: var(--linie); }
   .schema .kasten.klickbar { cursor: pointer; }
-  .schema .kasten.start { box-shadow: 0 0 0 .5cqw var(--gold); }
-  .schema .kasten.puls { animation: puls 1.4s ease-in-out infinite; }
-  @keyframes puls { 0%, 100% { box-shadow: 0 0 0 0 rgba(201,162,39,.9); } 50% { box-shadow: 0 0 0 .8cqw rgba(201,162,39,0); } }
-  .schema .kasten.gewaehlt { box-shadow: 0 0 0 .5cqw var(--gold); }
+  .schema .kasten.gewaehlt { border-color: var(--gold); outline: 3px solid var(--gold); outline-offset: -5px; background: var(--hellgold); }
+  .schema .kasten.praesident.gewaehlt { background: #3A3320; }
+  .schema .pfrage { position: absolute; transform: translate(-50%, -50%); width: 4.6cqw; height: 4.6cqw; min-width: 34px; min-height: 34px; border-radius: 50%; background: #fff; border: 2px dashed var(--rot); color: var(--rot); font-weight: 700; font-size: 2.4cqw; display: grid; place-items: center; cursor: pointer; z-index: 2; }
+  .schema .schema-info { position: absolute; background: #fff; border: 2px solid var(--schwarz); border-radius: 8px; padding: .8cqw 1.1cqw; overflow: auto; font-size: 1.45cqw; line-height: 1.3; z-index: 2; }
+  .schema .schema-info b { font-size: 1.8cqw; } .schema .schema-info p { margin: .4cqw 0 0; }
   .schema .volkziel { position: absolute; border: 2px dashed #C9BFA4; border-radius: 8px; display: grid; place-items: center; color: var(--grau); font-size: 1.5cqw; }
   .schema svg { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; overflow: visible; }
   .schema .punkte { position: absolute; right: -1cqw; top: -1.4cqw; width: 3.4cqw; height: 3.4cqw; border-radius: 50%; background: var(--rot); color: #fff; font-weight: 700; font-size: 1.8cqw; display: grid; place-items: center; border: 2px solid #fff; }
@@ -304,15 +305,16 @@ const CONTENT = {
       volk: { name: "Das Volk", kurz: "alle Männer und Frauen ab 20 Jahren", spalte: "volk", x: 10, y: 560, w: 980, h: 62,
         info: ["Alle Männer und Frauen ab 20 Jahren.", "Wählt den Reichstag (alle 4 Jahre) und den Reichspräsidenten (alle 7 Jahre)."] }
     },
+    infoFeld: { x: 680, y: 338, w: 302, h: 194 },   // freies Feld für die Infokarte im Schema (Teil B)
     reihenfolge: ["reichstag", "praesident", "volk", "gericht", "regierung", "reichsrat", "reichswehr"],   // Reihenfolge der Kärtchen zum Ziehen
-    pfeile: [   // pts: Linienpunkte im Schema, lab: Lage der Beschriftung
+    pfeile: [   // pts: Linienpunkte im Schema, lab: Lage der Beschriftung, frage: Lage des Fragezeichens (sonst Mitte des längsten Stücks)
       { id: 1, von: "volk", nach: "reichstag", text: "wählt alle 4 Jahre", kurz: ["wählt alle 4 Jahre"], pts: [[95, 560], [95, 330]], lab: [103, 470], anker: "start", macht: true },
-      { id: 2, von: "volk", nach: "praesident", text: "wählt alle 7 Jahre", kurz: ["wählt alle", "7 Jahre"], pts: [[657, 560], [657, 101], [607, 101]], lab: [675, 450], anker: "start", macht: true },
+      { id: 2, von: "volk", nach: "praesident", text: "wählt alle 7 Jahre", kurz: ["wählt alle", "7 Jahre"], pts: [[657, 560], [657, 101], [607, 101]], lab: [649, 455], anker: "end", macht: true, frage: [657, 490] },
       { id: 3, von: "praesident", nach: "regierung", text: "ernennt", kurz: ["ernennt"], pts: [[425, 140], [425, 330]], lab: [417, 245], anker: "end", macht: true },
       { id: 4, von: "praesident", nach: "reichswehr", text: "Oberbefehl", kurz: ["Oberbefehl"], pts: [[580, 140], [580, 330]], lab: [572, 245], anker: "end", macht: true },
       { id: 5, von: "praesident", nach: "reichstag", text: "kann auflösen (Art. 25)", kurz: ["kann auflösen", "(Art. 25)"], pts: [[395, 112], [140, 250]], lab: [292, 132], anker: "middle", macht: true },
       { id: 6, von: "praesident", nach: "gericht", text: "ernennt Richter (auf Vorschlag des Reichsrats)", kurz: ["ernennt", "Richter"], pts: [[607, 78], [830, 78], [830, 250]], lab: [840, 160], anker: "start", macht: true },
-      { id: 7, von: "reichstag", nach: "regierung", beide: true, text: "Regierung braucht das Vertrauen des Reichstags", kurz: ["Vertrauen nötig"], pts: [[177, 312], [350, 372]], lab: [232, 392], anker: "middle", macht: true },
+      { id: 7, von: "reichstag", nach: "regierung", beide: true, text: "Regierung braucht das Vertrauen des Reichstags", kurz: ["Vertrauen nötig"], pts: [[177, 312], [350, 372]], lab: [232, 392], anker: "middle", macht: true, frage: [292, 352] },
       { id: 8, von: "reichstag", nach: "gesetze", text: "beschließt Gesetze (mit dem Reichsrat)", kurz: ["beschließt", "Gesetze"], pts: [[95, 250], [95, 106]], lab: [103, 170], anker: "start", macht: false }
     ],
     art48: {
@@ -325,7 +327,7 @@ const CONTENT = {
     },
     hilfe: "Schau noch einmal ins Buch S. 43, Schaubild [3].",
     tippBauen: "Legislative = Gesetze machen, Exekutive = regieren und ausführen, Judikative = Gerichte. Das Volk gehört nach unten.",
-    tippPfeil: "Lies den Pfeil-Text genau: Wer tut etwas? Bei wem kommt es an?"
+    tippPfeil: "Lies den Pfeil-Text genau: Wer tut etwas? Bei wem kommt es an? Der Pfeil beginnt bei dem, der etwas tut."
   },
 
   /* ---------- Station 3: Wer hat die Macht? ---------- */
@@ -574,8 +576,12 @@ function station1() {
    ===================================================================== */
 const P = (v, t) => (v / t * 100).toFixed(3) + "%";
 const POS = o => "left:" + P(o.x, 1000) + ";top:" + P(o.y, 640) + ";width:" + P(o.w, 1000) + ";height:" + P(o.h, 640);
-let pfeilWahl = null;                                // { id, start }
 function istPlatziert(k, voll) { return voll || CONTENT.s2.kaesten[k].fest || st.s2.platz[k]; }
+function fragePunkt(p) {                             // Mitte des längsten Teilstücks: dort sitzt das Fragezeichen
+  let best = null, len = -1;
+  for (let i = 1; i < p.pts.length; i++) { const [a, b] = [p.pts[i - 1], p.pts[i]], l = Math.hypot(b[0] - a[0], b[1] - a[1]); if (l > len) { len = l; best = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2]; } }
+  return p.frage || best;
+}
 function schema(opt) {                               // opt.modus: bauen | pfeile | erkunden | waehlen | klein; opt.voll: alles fertig zeigen
   const S = CONTENT.s2, voll = !!opt.voll, m = opt.modus;
   const wrap = h("div", { class: "schema" + (m === "erkunden" && st.s2.art48 ? " notfall" : "") });
@@ -586,23 +592,28 @@ function schema(opt) {                               // opt.modus: bauen | pfeil
     if (m === "bauen") ziel(el, "s2", id);
     wrap.append(el);
   });
-  // leere Plätze
-  Object.keys(S.kaesten).forEach(k => { const b = S.kaesten[k];
+  Object.keys(S.kaesten).forEach(k => { const b = S.kaesten[k];          // leere Plätze
     if (istPlatziert(k, voll)) return;
     if (k === "volk") { const el = h("div", { class: "volkziel", style: POS(b), text: "Wer wählt? Ziehe den Kasten hierher." }); if (m === "bauen") ziel(el, "s2", "volk"); wrap.append(el); }
     else wrap.append(h("div", { class: "slot", style: POS(b) }));
   });
-  // Pfeile
+  // Pfeile: fertige durchgezogen mit Text, die anderen gestrichelt vorgezeichnet
   const NS = "http://www.w3.org/2000/svg", el = (t, a, kids) => { const e = document.createElementNS(NS, t); for (const k in a) e.setAttribute(k, a[k]); (kids || []).forEach(c => c && e.append(c)); return e; };
   const svg = el("svg", { viewBox: "0 0 1000 640", "aria-hidden": "true" });
   const defs = el("defs", {});
-  [["spr", "#B7352D"], ["spg", "#3A3A3A"], ["spm", "#C9A227"]].forEach(([id, c]) => {
+  [["spr", "#B7352D"], ["spg", "#3A3A3A"], ["spm", "#C9A227"], ["sph", "#B5AE9C"]].forEach(([id, c]) => {
     defs.append(el("marker", { id: id, viewBox: "0 0 10 10", refX: 9, refY: 5, markerWidth: 7, markerHeight: 7, orient: "auto-start-reverse" }, [el("path", { d: "M0 0L10 5L0 10z", fill: c })]));
   });
   svg.append(defs);
-  const gezeigt = voll ? S.pfeile.map(p => p.id) : st.s2.pfeile;
+  const fertig = voll ? S.pfeile.map(p => p.id) : st.s2.pfeile, vorzeichnen = m === "bauen" || m === "pfeile";
   const machtAn = m === "erkunden" && st.s2.macht;
-  S.pfeile.filter(p => gezeigt.includes(p.id)).forEach(p => {
+  S.pfeile.forEach(p => {
+    if (!fertig.includes(p.id)) {
+      if (!vorzeichnen) return;
+      const a = { points: p.pts.map(q => q.join(",")).join(" "), fill: "none", stroke: "#B5AE9C", "stroke-width": 3, "stroke-dasharray": "9 7", "marker-end": "url(#sph)" };
+      if (p.beide) a["marker-start"] = "url(#sph)";
+      svg.append(el("polyline", a)); return;
+    }
     const rot = p.von === "praesident", farbe = machtAn && p.macht ? "#C9A227" : rot ? "#B7352D" : "#3A3A3A", mk = machtAn && p.macht ? "spm" : rot ? "spr" : "spg";
     const blass = machtAn && !p.macht;
     const a = { points: p.pts.map(q => q.join(",")).join(" "), fill: "none", stroke: farbe, "stroke-width": machtAn && p.macht ? 6 : 3, "marker-end": "url(#" + mk + ")", opacity: blass ? .3 : 1 };
@@ -617,20 +628,23 @@ function schema(opt) {                               // opt.modus: bauen | pfeil
   const punkte = {}; if (machtAn) S.pfeile.filter(p => p.macht).forEach(p => { punkte[p.von] = (punkte[p.von] || 0) + 1; });
   Object.keys(S.kaesten).forEach(k => { const b = S.kaesten[k];
     if (!istPlatziert(k, voll)) return;
-    const klickbar = m === "pfeile" || m === "erkunden" || m === "waehlen";
+    const klickbar = m === "erkunden" || m === "waehlen";
     let cls = "kasten " + k + (b.fest ? " fest" : "") + (klickbar ? " klickbar" : "");
-    if (m === "pfeile" && pfeilWahl && pfeilWahl.start === k) cls += " start";
-    if (m === "pfeile" && pfeilWahl && !pfeilWahl.start && L(2) === "k" && S.pfeile.find(p => p.id === pfeilWahl.id).von === k) cls += " puls";
-    if (m === "erkunden" && st.s2.info === k) cls += " gewaehlt";
-    if (m === "waehlen" && st.s3.q4 === k) cls += " gewaehlt";
+    if ((m === "erkunden" && st.s2.info === k) || (m === "waehlen" && st.s3.q4 === k)) cls += " gewaehlt";
     const box = h("div", { class: cls, style: POS(b), role: klickbar ? "button" : null, tabindex: klickbar ? "0" : null, "aria-label": b.name },
       h("b", { text: b.name }), b.kurz ? h("small", { text: b.kurz }) : null, punkte[k] ? h("span", { class: "punkte", text: punkte[k] }) : null);
     if (m === "bauen" && b.spalte) ziel(box, "s2", b.spalte);
-    if (m === "pfeile") box.onclick = () => pfeilKlick(k);
     if (m === "erkunden") box.onclick = () => { st.s2.info = st.s2.info === k ? null : k; done(); };
     if (m === "waehlen") box.onclick = () => q4Klick(k);
     wrap.append(box);
   });
+  // Fragezeichen an den vorgezeichneten Pfeilen (Ziel für die Pfeil-Texte)
+  if (m === "pfeile") S.pfeile.filter(p => !fertig.includes(p.id)).forEach(p => { const [x, y] = fragePunkt(p);
+    wrap.append(ziel(h("div", { class: "pfrage", style: "left:" + P(x, 1000) + ";top:" + P(y, 640), "aria-label": "Pfeil ohne Text" }, "?"), "s2p", String(p.id))); });
+  // Infokarte im freien Feld unten rechts
+  if (m === "erkunden") { const b = S.kaesten[st.s2.info];
+    wrap.append(h("div", { class: "schema-info", style: POS(S.infoFeld) }, b ? [h("b", { text: b.name }), (b.info || []).map(z => h("p", { text: z }))]
+      : h("p", { class: "muted", text: "Tippe einen Kasten an. Hier steht dann, wer das ist, wie er ins Amt kommt und welche Aufgaben er hat." }))); }
   return wrap;
 }
 ABLEGEN.s2 = (id, sp) => {
@@ -639,60 +653,49 @@ ABLEGEN.s2 = (id, sp) => {
   else { fehler("s2a", 2); melde("s2a", false, b.name + " gehört nicht hierher. " + CONTENT.s2.hilfe); }
   done();
 };
-function pfeilKlick(k) {
-  if (!pfeilWahl) { melde("s2b", false, "Wähle zuerst unten einen Pfeil-Text aus."); done(); return; }
-  if (!pfeilWahl.start) { pfeilWahl.start = k; render(); return; }
-  const p = CONTENT.s2.pfeile.find(x => x.id === pfeilWahl.id), von = pfeilWahl.start;
-  const ok = (p.von === von && p.nach === k) || (p.beide && p.von === k && p.nach === von);
-  if (ok) { st.s2.pfeile.push(p.id); melde("s2b", true, lob(k) + " " + CONTENT.s2.kaesten[p.von].name + " → " + CONTENT.s2.kaesten[p.nach].name + ": „" + p.text + "“"); pfeilWahl = null; }
-  else { fehler("s2b", 2); melde("s2b", false, "Dieser Pfeil passt so nicht. Tippe noch einmal Start und Ziel an. " + CONTENT.s2.hilfe); pfeilWahl.start = null; }
+ABLEGEN.s2p = (pid, zielPid) => {
+  const p = CONTENT.s2.pfeile.find(x => String(x.id) === pid), K = CONTENT.s2.kaesten;
+  if (pid === zielPid) { st.s2.pfeile.push(p.id); melde("s2b", true, lob(pid) + " " + K[p.von].name + " → " + K[p.nach].name + ": „" + p.text + "“"); }
+  else { fehler("s2b", 2); melde("s2b", false, "Dieser Text passt nicht zu diesem Pfeil. Schau, wo der Pfeil beginnt und wo er endet. " + CONTENT.s2.hilfe); }
   done();
-}
+};
 function station2() {
   const S = CONTENT.s2, lv = L(2), v = [];
   const zuPlatzieren = S.reihenfolge.filter(k => !st.s2.platz[k]);
   const gebaut = !zuPlatzieren.length, pfeileFertig = st.s2.pfeile.length === S.pfeile.length;
   const modus = !gebaut ? "bauen" : !pfeileFertig ? "pfeile" : "erkunden";
-  // Teil A
-  const kA = h("div", { class: "karte" + (gebaut ? " ok" : "") },
-    h("div", { class: "teil" }, h("span", { class: "tn", text: "A" }), h("p", { class: "auftrag", html: gebaut ? "<b>Bauen:</b> Alle Kästen sind an ihrem Platz. ✓" : "<b>Baue</b> das Schema: Ziehe jeden Kasten in die richtige Spalte oder in die Leiste unten. Oder tippe erst den Kasten und dann die Spalte an." })));
-  if (!gebaut) kA.append(h("div", { class: "bank" }, zuPlatzieren.map(k => { const b = S.kaesten[k];
-    return ziehbar(h("button", { type: "button", class: "karte-chip" }, h("b", { text: b.name }), lv !== "t" && b.kurz ? h("span", { class: "muted", text: " · " + b.kurz }) : null), "s2", k); })));
-  kA.append(meldung("s2a"), tippKnopf("s2a", 2, S.tippBauen));
-  v.push(kA);
-  // Schema
   const rahmen = h("div", { class: "schema-rahmen" });
-  if (modus === "erkunden" && st.s2.art48) rahmen.append(h("div", { class: "banner", text: "⚠ " + S.art48.banner }));
+  if (modus === "bauen") {
+    v.push(h("div", { class: "karte" },
+      h("div", { class: "teil" }, h("span", { class: "tn", text: "A" }), h("p", { class: "auftrag", html: "<b>Baue</b> das Schema: Ziehe jeden Kasten in die richtige Spalte oder in die Leiste unten. Oder tippe erst den Kasten und dann die Spalte an. Die Pfeile sind schon vorgezeichnet." })),
+      h("div", { class: "bank" }, zuPlatzieren.map(k => { const b = S.kaesten[k];
+        return ziehbar(h("button", { type: "button", class: "karte-chip" }, h("b", { text: b.name }), lv !== "t" && b.kurz ? h("span", { class: "muted", text: " · " + b.kurz }) : null), "s2", k); })),
+      meldung("s2a"), tippKnopf("s2a", 2, S.tippBauen)));
+  } else if (modus === "pfeile") {
+    v.push(h("div", { class: "karte" },
+      h("div", { class: "teil" }, h("span", { class: "tn", text: "A" }), h("p", { class: "auftrag", html: "<b>Kästen ✓. Beschrifte jetzt die Pfeile:</b> Ziehe jeden Pfeil-Text auf das Fragezeichen am passenden Pfeil. Oder tippe erst den Text und dann das Fragezeichen an." })),
+      h("div", { class: "bank" }, mix(S.pfeile.filter(p => !st.s2.pfeile.includes(p.id)), "pf").map(p => ziehbar(h("button", { type: "button" }, p.text), "s2p", String(p.id)))),
+      meldung("s2b"), tippKnopf("s2b", 2, S.tippPfeil)));
+  } else {
+    v.push(h("div", { class: "karte" },
+      h("div", { class: "teil" }, h("span", { class: "tn", text: "B" }), h("p", { class: "auftrag", html: "<b>Erkunde</b> die Verfassung: Tippe einen Kasten an, die Infos stehen unten rechts im Schema. Probiere die beiden Schalter aus." })),
+      h("div", { class: "schalter", style: "margin-bottom:0" },
+        h("button", { class: "btn" + (st.s2.macht ? " an" : ""), type: "button", "aria-pressed": st.s2.macht ? "true" : "false", onclick: () => { st.s2.macht = !st.s2.macht; done(); } }, "Machtpfeile zeigen"),
+        h("button", { class: "btn" + (st.s2.art48 ? " an" : ""), type: "button", "aria-pressed": st.s2.art48 ? "true" : "false", onclick: () => { st.s2.art48 = !st.s2.art48; done(); } }, "Notfall! Artikel 48")),
+      st.s2.macht ? h("p", { class: "info", style: "margin:10px 0 0", text: "Die Zahl zeigt die Machtpunkte: Wie viele Machtpfeile gehen von diesem Kasten aus? Der Reichspräsident hat die meisten." }) : null));
+    if (st.s2.art48) rahmen.append(h("div", { class: "banner", text: "⚠ " + S.art48.banner }));
+  }
   rahmen.append(schema({ modus }));
   if (modus === "erkunden") rahmen.append(h("div", { class: "grundrechte" }, S.art48.grundrechte.map(([a, n]) => h("div", { class: st.s2.art48 ? "zu" : "" }, h("b", { text: (st.s2.art48 ? "🔒 " : "") + a }), h("br"), n, st.s2.art48 ? h("div", { text: "vorübergehend außer Kraft" }) : null))));
   v.push(rahmen);
-  // Teil Pfeile
-  if (gebaut) {
-    const kP = h("div", { class: "karte" + (pfeileFertig ? " ok" : "") },
-      h("div", { class: "teil" }, h("span", { class: "tn", text: "A" }), h("p", { class: "auftrag", html: pfeileFertig ? "<b>Pfeile:</b> Alle Pfeile sind gezeichnet. ✓" : "<b>Zeichne die Pfeile:</b> Tippe einen Pfeil-Text an. Tippe dann im Schema den Startkasten und danach den Zielkasten an." })));
-    if (!pfeileFertig) {
-      kP.append(h("div", { class: "bank" }, mix(S.pfeile.filter(p => !st.s2.pfeile.includes(p.id)), "pf").map(p =>
-        h("button", { type: "button", class: "chip klick" + (pfeilWahl && pfeilWahl.id === p.id ? " wahl" : ""), onclick: () => { pfeilWahl = pfeilWahl && pfeilWahl.id === p.id ? null : { id: p.id, start: null }; render(); } }, p.text))));
-      if (pfeilWahl) kP.append(h("p", { class: "muted", text: pfeilWahl.start ? "Start: " + S.kaesten[pfeilWahl.start].name + ". Tippe jetzt den Zielkasten an." : "Tippe jetzt den Startkasten an." }));
-    }
-    kP.append(meldung("s2b"), tippKnopf("s2b", 2, S.tippPfeil + (pfeilWahl ? " Dieser Pfeil startet bei: " + S.kaesten[S.pfeile.find(p => p.id === pfeilWahl.id).von].name + "." : "")));
-    v.push(kP);
-  }
-  // Teil B
   if (modus === "erkunden") {
-    const kB = h("div", { class: "karte" + (st.s2.q48 === S.art48.richtig ? " ok" : "") },
-      h("div", { class: "teil" }, h("span", { class: "tn", text: "B" }), h("p", { class: "auftrag", html: "<b>Erkunde</b> die Verfassung: Tippe einen Kasten an. Probiere die beiden Schalter aus." })),
-      h("div", { class: "schalter" },
-        h("button", { class: "btn" + (st.s2.macht ? " an" : ""), type: "button", "aria-pressed": st.s2.macht ? "true" : "false", onclick: () => { st.s2.macht = !st.s2.macht; done(); } }, "Machtpfeile zeigen"),
-        h("button", { class: "btn" + (st.s2.art48 ? " an" : ""), type: "button", "aria-pressed": st.s2.art48 ? "true" : "false", onclick: () => { st.s2.art48 = !st.s2.art48; done(); } }, "Notfall! Artikel 48")));
-    if (st.s2.macht) kB.append(h("p", { class: "info", text: "Die Zahl zeigt die Machtpunkte: Wie viele Machtpfeile gehen von diesem Kasten aus? Der Reichspräsident hat die meisten." }));
-    if (st.s2.info) { const b = S.kaesten[st.s2.info]; kB.append(h("div", { class: "infokarte" }, h("h3", { text: b.name }), (b.info || []).map(z => h("p", { text: z })))); }
-    if (st.s2.art48) {
-      kB.append(h("h3", { style: "margin-top:12px", html: "<b>Beschreibe</b>, was sich ändert." }),
+    const kB = h("div", { class: "karte" + (st.s2.q48 === S.art48.richtig ? " ok" : "") });
+    if (st.s2.art48 || st.s2.q48 === S.art48.richtig) {
+      kB.append(h("h3", { html: "<b>Beschreibe</b>, was sich im Notfall nach Artikel 48 ändert." }),
         h("div", { class: "wahl3" }, mix(S.art48.optionen.map((o, i) => i), "q48").map(i => h("button", { type: "button", class: "option" + (st.s2.q48 === i ? (i === S.art48.richtig ? " richtig" : " an") : ""),
           onclick: () => { if (st.s2.q48 === S.art48.richtig) return; st.s2.q48 = i; if (i === S.art48.richtig) melde("s2c", true, lob(i) + " Genau das macht Artikel 48 so gefährlich."); else { fehler("s2c", 2); melde("s2c", false, "Schau auf das Schema: Wer ist ausgegraut, wer leuchtet rot?"); } done(); } }, S.art48.optionen[i]))),
         meldung("s2c"));
-    } else if (st.s2.q48 !== S.art48.richtig) kB.append(h("p", { class: "muted", text: "Schalte „Notfall! Artikel 48“ ein. Dann erscheint eine Frage." }));
+    } else kB.append(h("p", { class: "muted", style: "margin:0", text: "Schalte „Notfall! Artikel 48“ ein. Dann erscheint hier eine Frage." }));
     v.push(kB);
   }
   return v;
@@ -949,11 +952,11 @@ function zeichne() {
   const y = window.scrollY;
   $app.innerHTML = "";
   $app.append(h("div", { class: "kopf" }, h("p", { class: "eyebrow", text: CONTENT.klasse }),
-    h("button", { class: "btn klein", type: "button", onclick: () => { if (confirm("Wirklich neu starten? Alle Antworten auf diesem Gerät werden gelöscht.")) { st = fresh(); pfeilWahl = null; wahl = null; try { localStorage.removeItem(KEY); } catch (e) {} render(); } } }, "Neu starten")));
+    h("button", { class: "btn klein", type: "button", onclick: () => { if (confirm("Wirklich neu starten? Alle Antworten auf diesem Gerät werden gelöscht.")) { st = fresh(); wahl = null; try { localStorage.removeItem(KEY); } catch (e) {} render(); } } }, "Neu starten")));
   $app.append(h("div", { class: "thema", html: "Stundenthema: <span>" + CONTENT.stundenfrage + "</span>" }));
   const navi = h("nav", { class: "navi", "aria-label": "Stationen" },
     CONTENT.stationen.map(s => h("button", { type: "button", class: (st.akt === s.nr ? "akt" : "") + (st.fertig[s.nr] ? " ok" : ""), "aria-current": st.akt === s.nr ? "step" : null,
-      onclick: () => { st.akt = s.nr; pfeilWahl = null; wahl = null; window.scrollTo(0, 0); done(); } }, h("span", { class: "nr", text: st.fertig[s.nr] ? "✓" : s.nr }), h("span", { class: "t", text: s.titel }))),
+      onclick: () => { st.akt = s.nr; wahl = null; window.scrollTo(0, 0); done(); } }, h("span", { class: "nr", text: st.fertig[s.nr] ? "✓" : s.nr }), h("span", { class: "t", text: s.titel }))),
     h("button", { type: "button", class: "bonus" + (st.akt === "bonus" ? " akt" : "") + (st.bonus.besucht ? " ok" : ""), onclick: () => { st.akt = "bonus"; window.scrollTo(0, 0); done(); } },
       h("span", { class: "nr", text: "+" }), h("span", { class: "t", text: "Bonus: Werkstatt" })),
     h("button", { type: "button", class: (st.akt === "ende" ? "akt" : ""), onclick: () => { st.akt = "ende"; window.scrollTo(0, 0); done(); } },
