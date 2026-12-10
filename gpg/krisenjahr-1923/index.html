@@ -354,16 +354,16 @@ const CONTENT = {
       ["Inflation", "Das Geld wird wertlos."], ["Not", "Die Menschen verlieren ihr Erspartes, viele hungern."], ["Wut", "Sie geben der Republik die Schuld."], ["Extremisten", "Sie versprechen einfache Lösungen und bekommen Zulauf."] ],
     satz: "Not stärkt Extremisten.", erkl: "Wer arm ist und Angst hat, glaubt leichter an einfache Lösungen. Davon profitierten Extremisten wie Hitler." },
   quiz: [
-    { f: "Was mussten die Deutschen laut Versailler Vertrag zahlen?", o: ["Reparationen", "Renten", "Zölle"] },
-    { f: "Inflation heißt?", o: ["Geld verliert Wert", "Geld gewinnt Wert", "Preise sinken"] },
-    { f: "Brot, Nov. 1923?", o: ["201 Milliarden Mark", "250 Mark", "1,5 Millionen Mark"] },
-    { f: "Warum druckte der Staat Geld?", o: ["Schulden und Reparationen", "Die Wirtschaft boomte", "Für Geschenke"] },
-    { f: "Wer verlor am meisten?", o: ["Sparer", "Fabrikbesitzer", "Schuldner"] },
-    { f: "Ende der Inflation?", o: ["Rentenmark", "Hitlerputsch", "Ruhrbesetzung"] },
-    { f: "Wo begann der Putsch?", o: ["Bürgerbräukeller", "Feldherrnhalle", "Berlin"] },
-    { f: "Wer stoppte den Marsch?", o: ["Polizei", "Armee", "Arbeiter"] },
-    { f: "Hitlers Strafe?", o: ["5 Jahre, nach 9 Monaten frei", "lebenslang", "Todesstrafe"] }
-  ],   // jeweils die erste Antwort ist richtig; angezeigt wird gemischt
+    { f: "Was mussten die Deutschen laut Versailler Vertrag zahlen?", o: ["Reparationen", "Renten", "Zölle"], tipp: "Zahlungen an die Sieger für die Kriegsschäden – wie hießen sie?" },
+    { f: "Inflation heißt?", o: ["Geld verliert Wert", "Geld gewinnt Wert", "Preise sinken"], tipp: "Denk an den Brotpreis: Was passierte mit dem Wert des Geldes?" },
+    { f: "Brot, Nov. 1923?", o: ["201 Milliarden Mark", "250 Mark", "1,5 Millionen Mark"], tipp: "Es war der höchste Preis auf dem Schieberegler." },
+    { f: "Warum druckte der Staat Geld?", o: ["Schulden und Reparationen", "Die Wirtschaft boomte", "Für Geschenke"], tipp: "Denk an den Krieg und an den Vertrag von Versailles." },
+    { f: "Wer verlor am meisten?", o: ["Sparer", "Fabrikbesitzer", "Schuldner"], tipp: "Wessen Geld lag auf der Bank und wurde wertlos?" },
+    { f: "Ende der Inflation?", o: ["Rentenmark", "Hitlerputsch", "Ruhrbesetzung"], tipp: "Gesucht ist das neue Geld ab November 1923." },
+    { f: "Wo begann der Putsch?", o: ["Bürgerbräukeller", "Feldherrnhalle", "Berlin"], tipp: "Es war ein großer Bierkeller in München." },
+    { f: "Wer stoppte den Marsch?", o: ["Polizei", "Armee", "Arbeiter"], tipp: "Die Armee half Hitler nicht. Wer stand an der Feldherrnhalle?" },
+    { f: "Hitlers Strafe?", o: ["5 Jahre, nach 9 Monaten frei", "lebenslang", "Todesstrafe"], tipp: "Das Urteil war mild – und er kam schon früh frei." }
+  ],   // jeweils die erste Antwort ist richtig; angezeigt wird gemischt. Falsch → nochmal versuchen, nach 2 Fehlversuchen kommt der Tipp.
   merk: [
     "<b>Hyperinflation:</b> Ursache: Reparationen → Geld drucken · Folge: Ersparnisse wertlos · Ende: Rentenmark",
     "<b>Hitlerputsch:</b> Wer? Hitler, NSDAP · Ziel: Demokratie abschaffen · Verlauf: Polizei stoppt Putsch · Folge: mildes Urteil",
@@ -391,14 +391,14 @@ const SCHRITTE = [
 /* =====================================================================
    Programm
    ===================================================================== */
-const KEY = "mission-1923-v2";
+const KEY = "mission-1923-v3";
 const $app = document.getElementById("app"), $pop = document.getElementById("pop");
 const HILFE = ["k", "q", "t"];
 const Q = (() => { try { return new URLSearchParams(location.search); } catch (e) { return new URLSearchParams(""); } })();
 const LEHRER = Q.get("lehrer") === "1";
 function startStufe() { const n = +Q.get("stufe") || 2; return HILFE[Math.min(3, Math.max(1, n)) - 1]; }
 function fresh() { return { seite: "start", name: "", eff: startStufe(), lv: {}, fehler: {}, fertig: {}, neuStempel: null, a: {}, brotMax: 0, brotIdx: 0, klauseln: {},
-  kette: null, ketteTipp: null, ketteFalsch: null, einkauf: null, sort: {}, sortFehl: {}, sortGeprueft: false, plan: 0, planAuf: null, urteil: null, finale: 0, quiz: { i: 0, punkte: 0, antw: {} }, bonus: {}, menue: false }; }
+  kette: null, ketteTipp: null, ketteFalsch: null, einkauf: null, sort: {}, sortFehl: {}, sortGeprueft: false, plan: 0, planAuf: null, urteil: null, finale: 0, quiz: { i: 0, punkte: 0, falsch: {}, ok: {} }, bonus: {}, menue: false }; }
 let st = fresh();
 try { const s = localStorage.getItem(KEY); if (s) st = Object.assign(fresh(), JSON.parse(s)); } catch (e) {}
 st.menue = false;
@@ -860,19 +860,21 @@ function finaleView(s) {
 }
 
 /* ---------- Quiz ---------- */
-function quizView(s) {
+function quizView(s) {                                // falsche Antwort: nochmal versuchen; nach 2 Fehlversuchen Tipp; Punkt nur im ersten Versuch
   const Qz = CONTENT.quiz, z = st.quiz, lv = L("quiz");
   if (z.i >= Qz.length) { stationFertig("quiz");
-    return [station(s, [h("div", { class: "goldbox", text: z.punkte + " von " + Qz.length + " richtig!" })], "Quiz fertig."), weiterKnopf(s, true)]; }
-  const q = Qz[z.i], antw = z.antw[z.i];
+    return [station(s, [h("div", { class: "goldbox", text: z.punkte + " von " + Qz.length + " im ersten Versuch richtig!" })], "Quiz fertig."), weiterKnopf(s, true)]; }
+  const q = Qz[z.i], falsch = z.falsch[z.i] || (z.falsch[z.i] = []), ok = !!z.ok[z.i];
   let idx = q.o.map((o, i) => i); if (lv === "k") idx = [0, 1 + (z.i % 2)];
-  const inhalt = [h("div", { class: "quizkopf" }, h("span", { text: "Frage " + (z.i + 1) + " von " + Qz.length }), h("span", { text: z.punkte + " richtig" })),
+  const msg = ok ? h("div", { class: "msg ok", text: falsch.length ? "✓ Richtig! Gut, dass du drangeblieben bist." : "✓ Richtig!" })
+    : falsch.length >= 2 ? h("div", { class: "msg loes" }, h("b", { text: "Tipp: " }), q.tipp)
+    : falsch.length === 1 ? h("div", { class: "msg no", text: "Leider falsch – versuch es nochmal!" }) : null;
+  const inhalt = [h("div", { class: "quizkopf" }, h("span", { text: "Frage " + (z.i + 1) + " von " + Qz.length }), h("span", { text: z.punkte + " Punkte" })),
     h("div", { class: "frage", style: "font-size:1.45rem", text: q.f }),
-    h("div", { class: "optionen" }, mix(idx, "q" + z.i).map(i => h("button", { type: "button", disabled: antw !== undefined,
-      class: "option" + (antw !== undefined && i === 0 ? " richtig" : antw === i && i ? " falsch" : "") + (LEHRER && i === 0 ? " lehrer" : ""),
-      onclick: () => { z.antw[z.i] = i; if (i === 0) z.punkte++; done(); } }, q.o[i]))),
-    antw !== undefined ? h("div", { class: "msg " + (antw === 0 ? "ok" : "loes"), text: antw === 0 ? "✓ Richtig!" : "Richtig ist: " + q.o[0] }) : null,
-    antw !== undefined ? h("div", { class: "weiter" }, h("button", { class: "btn primary", type: "button", onclick: () => { z.i++; done(); } }, "Weiter ›")) : null];
+    h("div", { class: "optionen" }, mix(idx, "q" + z.i).map(i => h("button", { type: "button", disabled: ok || falsch.includes(i),
+      class: "option" + (ok && i === 0 ? " richtig" : falsch.includes(i) ? " falsch" : "") + (LEHRER && i === 0 ? " lehrer" : ""),
+      onclick: () => { if (i === 0) { z.ok[z.i] = true; if (!falsch.length) z.punkte++; } else { falsch.push(i); st.fehler.quiz = (st.fehler.quiz || 0) + 1; } done(); } }, q.o[i]))),
+    msg, ok ? h("div", { class: "weiter" }, h("button", { class: "btn primary", type: "button", onclick: () => { z.i++; done(); } }, "Weiter ›")) : null];
   return [station(s, inhalt, q.f)];
 }
 
