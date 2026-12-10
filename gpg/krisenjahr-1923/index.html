@@ -1,0 +1,844 @@
+<!doctype html>
+<html lang="de-DE">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Mission 1923">
+<meta name="format-detection" content="telephone=no">
+<title>Mission 1923</title>
+<style>
+  /* Farben der Sequenz „Weimarer Republik“ (PowerPoint-Vorlage) */
+  :root { --schwarz: #1C1C1C; --rot: #B7352D; --gold: #C9A227; --creme: #F6EED8; --linie: #D8CFB8; --text: #1F1F1F; --grau: #5A5A5A;
+    --hellgold: #FBF4DC; --hellrot: #F7E3E1; --gruen: #3E7A4A; --hellgruen: #E3F0E3; }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body { margin: 0; background: #fff; color: var(--text); font-family: "Century Gothic", "Avenir Next", "Futura", sans-serif; font-size: 20px; line-height: 1.4; }
+  button { font: inherit; color: inherit; touch-action: manipulation; }
+  .streifen { position: fixed; left: 0; top: 0; bottom: 0; width: 10px; background: linear-gradient(var(--schwarz) 0 33.3%, var(--rot) 33.3% 66.6%, var(--gold) 66.6%); z-index: 5; }
+  #app { max-width: 1100px; margin: 0 auto; padding: max(12px, env(safe-area-inset-top)) max(18px, env(safe-area-inset-right)) 40px max(28px, env(safe-area-inset-left)); }
+  h1, h2, h3 { margin: 0 0 10px; line-height: 1.15; color: var(--schwarz); }
+  h1 { font-size: 2rem; } h2 { font-size: 1.5rem; } h3 { font-size: 1.15rem; }
+  p { margin: 0 0 10px; }
+  .muted { color: var(--grau); }
+  .btn { border: 2px solid var(--schwarz); background: #fff; border-radius: 999px; min-height: 52px; padding: 8px 24px; font-weight: 700; cursor: pointer; }
+  .btn.primary { background: var(--schwarz); color: #fff; }
+  .btn.rot { background: var(--rot); border-color: var(--rot); color: #fff; }
+  .btn.gold { background: var(--gold); border-color: var(--gold); color: var(--schwarz); }
+  .btn.klein { min-height: 48px; padding: 6px 16px; font-size: .9rem; }
+  .btn:disabled { opacity: .35; cursor: default; }
+  .reihe { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+  .weiter { display: flex; justify-content: flex-end; margin-top: 16px; }
+
+  /* Kopf: Titel, Stempelleiste, Menü */
+  .kopf { display: flex; align-items: center; gap: 12px; margin-bottom: 14px; }
+  .kopf .titel { font-weight: 700; letter-spacing: .12em; text-transform: uppercase; font-size: .9rem; white-space: nowrap; }
+  .stempel { display: flex; gap: 5px; flex-wrap: wrap; flex: 1; justify-content: center; }
+  .stempel span { width: 38px; height: 38px; border-radius: 50%; border: 2px dashed var(--linie); display: grid; place-items: center; font-size: 1.05rem; }
+  .stempel span.da { border: 3px solid var(--rot); background: #fff; transform: rotate(-12deg); }
+  .stempel span.neu { animation: stempeln .45s cubic-bezier(.2, 1.4, .4, 1) both; }
+  @keyframes stempeln { from { transform: scale(2.4) rotate(-30deg); opacity: 0; } to { transform: scale(1) rotate(-12deg); opacity: 1; } }
+  .menue { position: relative; }
+  .menue > button { width: 52px; height: 52px; border-radius: 50%; border: 2px solid var(--schwarz); background: #fff; font-size: 1.4rem; cursor: pointer; }
+  .menue .liste { position: absolute; right: 0; top: 58px; background: #fff; border: 2px solid var(--schwarz); border-radius: 14px; padding: 8px; z-index: 30; min-width: 220px; box-shadow: 0 8px 24px rgba(0,0,0,.18); }
+  .menue .liste button { display: block; width: 100%; text-align: left; border: 0; background: none; min-height: 48px; padding: 8px 12px; border-radius: 10px; cursor: pointer; }
+  .menue .liste button:hover, .menue .liste button.akt { background: var(--creme); }
+
+  /* Karten */
+  .karte { position: relative; background: #fff; border: 2px solid var(--linie); border-radius: 16px; padding: 18px 20px; margin-bottom: 16px; overflow: hidden; }
+  .karte.creme { background: var(--creme); }
+  .karte.gold { border-color: var(--gold); box-shadow: 0 0 0 2px var(--gold) inset; }
+  .stkopf { display: flex; align-items: center; gap: 14px; margin-bottom: 12px; padding-right: 56px; }
+  .stkopf .nr { flex: none; min-width: 52px; height: 52px; border-radius: 26px; background: var(--schwarz); color: #fff; display: grid; place-items: center; font-weight: 700; padding: 0 10px; }
+  .stkopf .nr.rot { background: var(--rot); }
+  .stkopf h1 { margin: 0; font-size: 1.7rem; }
+  .vorlesen { position: absolute; right: 14px; top: 14px; width: 48px; height: 48px; border-radius: 50%; border: 2px solid var(--linie); background: #fff; font-size: 1.3rem; cursor: pointer; }
+  .frage { font-weight: 700; font-size: 1.2rem; margin: 6px 0 10px; }
+  .optionen { display: grid; gap: 10px; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); }
+  .option { border: 2px solid var(--linie); background: #fff; border-radius: 14px; min-height: 56px; padding: 10px 16px; cursor: pointer; font-weight: 700; text-align: center; }
+  .option.richtig { border-color: var(--gold); background: var(--hellgold); }
+  .option.falsch { border-color: var(--rot); background: var(--hellrot); animation: wackeln .35s; }
+  .option.lehrer { outline: 3px dashed var(--gold); outline-offset: 2px; }
+  .option:disabled { cursor: default; }
+  .msg { border-radius: 12px; padding: 10px 14px; margin-top: 10px; font-weight: 700; }
+  .msg.ok { background: var(--hellgold); border: 2px solid var(--gold); }
+  .msg.no { background: var(--hellrot); border: 2px solid var(--rot); }
+  .msg.loes { background: var(--creme); border: 2px solid var(--linie); }
+  @keyframes wackeln { 0%, 100% { transform: translateX(0); } 25% { transform: translateX(-6px); } 75% { transform: translateX(6px); } }
+  .begriff { border-bottom: 3px dotted var(--rot); cursor: pointer; font-weight: 700; }
+  #pop { position: fixed; z-index: 60; max-width: 260px; background: var(--schwarz); color: #fff; border-radius: 12px; padding: 10px 14px; font-size: 1rem; display: none; }
+  .begriffskarte { border: 3px solid var(--schwarz); border-radius: 14px; padding: 14px 18px; background: var(--creme); margin-top: 12px; }
+  .begriffskarte b { font-size: 1.4rem; color: var(--rot); }
+  .goldbox { background: var(--gold); color: var(--schwarz); font-weight: 700; font-size: 1.6rem; text-align: center; border-radius: 16px; padding: 18px; margin-top: 14px; }
+
+  /* Start */
+  .start { display: grid; grid-template-columns: 1fr 1fr; border-radius: 18px; overflow: hidden; margin-bottom: 16px; min-height: 380px; }
+  .start .l { background: var(--schwarz); color: #fff; padding: 34px; display: flex; flex-direction: column; justify-content: center; gap: 16px; position: relative; overflow: hidden; }
+  .start .l h1 { color: #fff; font-size: 3rem; letter-spacing: .04em; }
+  .start .l .deko { position: absolute; right: -60px; bottom: -60px; width: 190px; height: 190px; border-radius: 50%; background: var(--rot); }
+  .start .l .linien { width: 120px; height: 8px; background: linear-gradient(90deg, var(--schwarz) 0 0, #fff 0 33%, var(--rot) 33% 66%, var(--gold) 66%); }
+  .start .r { background: var(--creme); padding: 30px; display: flex; flex-direction: column; justify-content: center; gap: 14px; }
+  input[type=text] { font: inherit; border: 2px solid var(--linie); border-radius: 12px; padding: 10px 14px; min-height: 52px; width: 100%; max-width: 320px; }
+  .bruecke { display: flex; align-items: center; gap: 16px; }
+  .bruecke svg { flex: none; width: 120px; height: 80px; }
+
+  /* Brotpreis */
+  .zeitmaschine { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; align-items: center; }
+  .brotbox { text-align: center; }
+  .preis { font-size: 2.2rem; font-weight: 700; color: var(--rot); font-variant-numeric: tabular-nums; line-height: 1.1; word-break: break-word; }
+  .preis small { display: block; font-size: 1rem; color: var(--grau); font-weight: 400; }
+  .monat { font-size: 1.4rem; font-weight: 700; }
+  input[type=range] { width: 100%; height: 48px; accent-color: var(--rot); }
+  .skala { display: flex; justify-content: space-between; font-size: .8rem; color: var(--grau); }
+  .geld svg { width: 100%; max-width: 300px; height: auto; display: block; margin: 0 auto; }
+
+  /* Kurzfilme */
+  .film { position: relative; border-radius: 14px; overflow: hidden; background: #2b2417; aspect-ratio: 16 / 9; max-width: 760px; margin: 0 auto; }
+  .film svg.buehne { position: absolute; inset: 0; width: 100%; height: 100%; filter: sepia(.85) contrast(1.05); }
+  .film .korn { position: absolute; inset: -50%; pointer-events: none; opacity: .18; background-image: radial-gradient(rgba(255,255,255,.7) 1px, transparent 1px), radial-gradient(rgba(0,0,0,.6) 1px, transparent 1px); background-size: 7px 7px, 11px 11px; background-position: 0 0, 3px 5px; }
+  .film.laeuft .korn { animation: korn .25s steps(3) infinite; }
+  .film.laeuft .flacker { animation: flacker .18s infinite; }
+  .film .flacker { position: absolute; inset: 0; background: #fff; opacity: 0; pointer-events: none; }
+  @keyframes korn { 0% { transform: translate(0, 0); } 33% { transform: translate(-3%, 2%); } 66% { transform: translate(2%, -3%); } 100% { transform: translate(0, 0); } }
+  @keyframes flacker { 0%, 100% { opacity: 0; } 50% { opacity: .05; } }
+  .film .tafel { position: absolute; inset: 0; background: #0f0f0f; color: #F1E6C8; display: none; place-items: center; text-align: center; font-size: clamp(1.2rem, 3.6vw, 2.2rem); padding: 20px; border: 6px double #8a7a52; font-family: Georgia, "Times New Roman", serif; }
+  .film .tafel.an { display: grid; }
+  .film .play { position: absolute; inset: 0; display: grid; place-items: center; background: rgba(0,0,0,.35); border: 0; cursor: pointer; color: #fff; font-size: 1.1rem; }
+  .film .play span { width: 84px; height: 84px; border-radius: 50%; background: var(--rot); display: grid; place-items: center; font-size: 2.2rem; box-shadow: 0 0 0 6px rgba(255,255,255,.3); }
+  .film .hinweis { position: absolute; right: 10px; bottom: 6px; font-size: .7rem; color: #E9DDBB; opacity: .9; }
+  .film .zahl { font-family: Georgia, serif; }
+  .filmtitel { text-align: center; font-weight: 700; margin: 0 0 8px; }
+  /* Animationen laufen nur mit .laeuft, damit sie bei jedem Start neu beginnen */
+  .laeuft .rolle { animation: drehen 1s linear infinite; transform-box: fill-box; transform-origin: center; }
+  @keyframes drehen { to { transform: rotate(360deg); } }
+  .note { opacity: 0; }
+  .laeuft .note { animation: fliegen 1s ease-out both; }
+  @keyframes fliegen { 0% { opacity: 1; transform: translate(0, 0) rotate(0); } 100% { opacity: 1; transform: translate(var(--dx), var(--dy)) rotate(var(--rot)); } }
+  .laeuft .laeufer { animation: laufen 4.2s ease-in 2.6s both; }
+  @keyframes laufen { from { transform: translateX(0); } to { transform: translateX(215px); } }
+  .laeuft .wippen { animation: wippen .3s ease-in-out 2.6s 14 alternate; }
+  @keyframes wippen { to { transform: translateY(-4px); } }
+  .laeuft .preisschild { animation: springen .5s ease-out both; }
+  .laeuft .tuer { animation: tuerauf .35s ease-out 4.2s both; transform-box: fill-box; transform-origin: left center; }
+  @keyframes tuerauf { to { transform: scaleX(.12); } }
+  .laeuft .eindringen { animation: rein 1.6s ease-out 4.4s both; }
+  @keyframes rein { from { transform: translateX(-90px); opacity: 0; } 20% { opacity: 1; } to { transform: translateX(0); opacity: 1; } }
+  .eindringen { opacity: 0; }
+  .blitz { opacity: 0; }
+  .laeuft .blitz { animation: blitz .5s ease-out 6.6s both; }
+  @keyframes blitz { 0% { opacity: 0; } 15% { opacity: 1; } 100% { opacity: 0; } }
+  .putz { opacity: 0; }
+  .laeuft .putz { animation: rieseln 1.6s ease-in both; }
+  @keyframes rieseln { 0% { opacity: 1; transform: translateY(0); } 100% { opacity: 0; transform: translateY(90px); } }
+  .laeuft .ducken { animation: ducken .4s ease-out 6.75s both; }
+  @keyframes ducken { to { transform: translateY(6px); } }
+  .laeuft .marsch { animation: marsch 6s linear 2.4s both; }
+  @keyframes marsch { 0% { transform: translate(0, 0); } 30% { transform: translate(-70px, -8px); } 55% { transform: translate(-150px, -20px); } 100% { transform: translate(-170px, -96px); } }
+  .polizei { opacity: 0; }
+  .laeuft .polizei { animation: auftauchen .6s ease-out 6.4s both; }
+  @keyframes auftauchen { to { opacity: 1; } }
+  .laeuft .weg { animation: zerstreuen 1.4s ease-out 8.5s both; }
+  @keyframes zerstreuen { to { transform: translate(var(--dx), var(--dy)); opacity: 0; } }
+  .laeuft .schrumpfen { animation: schrumpfen 2.2s ease-in .4s both; transform-box: fill-box; transform-origin: center; }
+  @keyframes schrumpfen { 0% { transform: scale(1); opacity: 1; } 80% { transform: scale(.25); opacity: .6; } 100% { transform: scale(0); opacity: 0; } }
+  .rentenmark { opacity: 0; }
+  .laeuft .rentenmark { animation: erscheinen .6s ease-out 2.4s both; transform-box: fill-box; transform-origin: center; }
+  @keyframes erscheinen { from { opacity: 0; transform: scale(.4); } to { opacity: 1; transform: scale(1); } }
+
+  /* Ursachen-Kette */
+  .kette { display: grid; gap: 4px; max-width: 620px; margin: 0 auto; }
+  .kglied { display: grid; grid-template-columns: 48px 1fr auto; gap: 10px; align-items: center; border: 3px solid var(--schwarz); border-radius: 14px; padding: 8px 10px; background: #fff; min-height: 64px; touch-action: none; user-select: none; -webkit-user-select: none; cursor: grab; }
+  .kglied .ic { font-size: 1.8rem; text-align: center; }
+  .kglied .tx { font-weight: 700; }
+  .kglied .pf { display: flex; gap: 4px; }
+  .kglied .pf button { width: 48px; height: 48px; border-radius: 10px; border: 2px solid var(--linie); background: #fff; cursor: pointer; }
+  .kglied.falsch { border-color: var(--rot); background: var(--hellrot); animation: wackeln .4s 2; }
+  .kglied.richtig { border-color: var(--gold); background: var(--hellgold); }
+  .kglied.fest { border-color: var(--gold); background: var(--hellgold); cursor: default; }
+  .kglied.zieht { opacity: .4; }
+  .kpfeil { text-align: center; font-size: 1.3rem; color: var(--rot); line-height: 1; }
+  .info-i { width: 32px; height: 32px; border-radius: 50%; border: 2px solid var(--rot); color: var(--rot); background: #fff; font-weight: 700; cursor: pointer; margin-left: 6px; }
+  .ghost { position: fixed; z-index: 100; pointer-events: none; opacity: .95; box-shadow: 0 10px 24px rgba(0,0,0,.3); }
+
+  /* Einkaufen */
+  .laden { display: grid; grid-template-columns: auto 1fr; gap: 18px; align-items: center; }
+  .uhr svg { width: 110px; height: 110px; }
+  .brote { font-size: 2rem; letter-spacing: 4px; min-height: 2.6rem; }
+
+  /* Sortieren */
+  .chip { border: 3px solid var(--schwarz); background: #fff; border-radius: 14px; padding: 8px 14px; min-height: 56px; font-weight: 700; cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none; }
+  .chip.wahl { background: var(--schwarz); color: #fff; }
+  .chip.unterwegs { opacity: .35; }
+  .bank { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; margin: 10px 0; min-height: 56px; }
+  .koerbe { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .korb { border: 3px dashed var(--linie); border-radius: 18px; min-height: 200px; padding: 10px; text-align: center; background: #fff; }
+  .korb .gesicht { font-size: 2.6rem; }
+  .korb .drin { border: 2px solid var(--gold); background: var(--hellgold); border-radius: 12px; padding: 6px 10px; margin: 6px 0; text-align: left; }
+  .korb .drin small { display: block; color: var(--grau); font-weight: 400; }
+  .korb .drin.falsch { border-color: var(--rot); background: var(--hellrot); }
+  [data-ziel].drueber { outline: 4px dashed var(--gold); outline-offset: 2px; }
+
+  /* Stadtplan */
+  .plan svg { width: 100%; max-width: 680px; margin: 0 auto; height: auto; display: block; border-radius: 14px; border: 2px solid var(--linie); background: #F3EBD6; }
+  .pin { cursor: pointer; }
+  .pin.zu { opacity: .35; cursor: default; }
+  .ereignis { display: grid; grid-template-columns: 90px 1fr; gap: 14px; align-items: center; }
+  .ereignis .zeit { text-align: center; font-weight: 700; }
+  .ereignis .zeit .uhr-ic { font-size: 2.4rem; display: block; }
+  .mutig { display: inline-block; background: var(--gold); border-radius: 999px; padding: 4px 12px; font-weight: 700; }
+
+  /* Steckbrief, Plakat, Waage */
+  .steckbrief { border: 6px double var(--schwarz); background: #F3E9CF; border-radius: 6px; padding: 18px; max-width: 760px; margin: 0 auto; }
+  .steckbrief .kopfzeile { text-align: center; font-weight: 700; letter-spacing: .3em; font-size: 1.8rem; border-bottom: 3px solid var(--schwarz); padding-bottom: 6px; margin-bottom: 10px; }
+  .sb-grid { display: grid; grid-template-columns: 140px 1fr; gap: 16px; }
+  .sb-grid svg { width: 140px; height: 170px; background: #E2D6B5; border: 2px solid var(--schwarz); }
+  .sbfeld { border-bottom: 2px solid #b5a77f; padding: 6px 0; }
+  .sbfeld .lab { font-weight: 700; }
+  .sbfeld .wert { color: var(--rot); font-weight: 700; }
+  .sbfeld .optionen { margin-top: 6px; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); }
+  .sbfeld .option { min-height: 48px; font-size: .95rem; }
+  .plakat { background: #EDE1C0; border: 4px solid var(--schwarz); text-align: center; padding: 26px 12px; font-size: clamp(1.3rem, 6vw, 3.4rem); font-weight: 700; letter-spacing: .02em; max-width: 680px; overflow-wrap: anywhere; margin: 0 auto 12px; font-family: Georgia, serif; transform: rotate(-1.5deg); }
+  .waage svg { width: 100%; max-width: 460px; display: block; margin: 0 auto; }
+  .waage .balken { transition: transform .9s cubic-bezier(.3, 1.4, .5, 1); transform-origin: 200px 70px; transform-box: view-box; }
+  .stempel-gross { display: inline-block; border: 4px solid var(--rot); color: var(--rot); font-weight: 700; padding: 6px 16px; border-radius: 8px; transform: rotate(-8deg); font-size: 1.3rem; animation: stempeln .45s both; }
+
+  /* Finale, Quiz, Ergebnis */
+  .kette-finale { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 8px; }
+  .kette-finale button { border: 3px solid var(--schwarz); background: #fff; border-radius: 18px; min-width: 120px; min-height: 100px; padding: 10px; cursor: pointer; font-weight: 700; }
+  .kette-finale button .ic { display: block; font-size: 2.2rem; }
+  .kette-finale button.an { background: var(--creme); border-color: var(--rot); }
+  .kette-finale button:disabled { opacity: .3; cursor: default; }
+  .kette-finale .pf { font-size: 1.8rem; color: var(--rot); }
+  .quizkopf { display: flex; justify-content: space-between; font-weight: 700; color: var(--grau); }
+  .urkunde { border: 8px double var(--gold); background: var(--creme); border-radius: 10px; padding: 22px; text-align: center; }
+  .urkunde h1 { font-size: 2.4rem; letter-spacing: .1em; }
+  .merk { display: grid; gap: 10px; }
+  .merk div { border-left: 6px solid var(--rot); background: #fff; border-radius: 8px; padding: 10px 14px; }
+  .bonuskarten { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+  .bonuskarten button { min-height: 90px; border-radius: 14px; border: 3px solid var(--schwarz); background: var(--schwarz); color: #fff; font-weight: 700; cursor: pointer; }
+  .bonuskarten button.auf { background: var(--hellgold); color: var(--schwarz); border-color: var(--gold); }
+  @media (max-width: 860px) {
+    .start, .zeitmaschine { grid-template-columns: 1fr; }
+    .kopf .titel { display: none; }
+    .stempel span { width: 32px; height: 32px; font-size: .9rem; }
+  }
+  @media (max-width: 560px) { .koerbe, .bonuskarten { grid-template-columns: 1fr; } .sb-grid { grid-template-columns: 1fr; } .laden { grid-template-columns: 1fr; } }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation-duration: .01ms !important; animation-delay: 0s !important; animation-iteration-count: 1 !important; transition: none !important; }
+  }
+</style>
+</head>
+<body>
+<div class="streifen"></div>
+<div id="app"></div>
+<div id="pop"></div>
+<script>
+/* =====================================================================
+   INHALTE – hier kann die Lehrkraft alles ändern.
+   Lernapp „Mission 1923“ (Krisenjahr 1923), GPG 8aM, Einzelarbeit ca. 20 Minuten. Buch S. 46/47.
+   Level 1: Hyperinflation · Level 2: Hitlerputsch · Finale: Not stärkt Extremisten · Quiz · Ergebnis
+   Kompetenzniveau je Station (niveau, wird nicht angezeigt): 1 Reproduktion, 2 Reorganisation, 3 Transfer.
+   Hilfen (still angepasst, nicht sichtbar; Stufe 1 = "k", 2 = "q", 3 = "t"):
+     Start mit Stufe 2; Link-Parameter ?stufe=1|2|3. Nach jeder Station: ab 2 Fehlversuchen mehr Hilfe, ohne Fehler weniger Hilfe.
+     Stufe 1: nur 2 Antworten zur Auswahl, erste Karte der Kette liegt schon, Tipp sofort
+     Stufe 2: 3 Antworten, Tipp nach 1 Fehlversuch
+     Stufe 3: 3 Antworten, Tipp nach 2 Fehlversuchen, Sortieren erst am Ende prüfen
+   Lehrkraft-Modus: ?lehrer=1 (alle Stationen frei, Lösungen markiert).
+   ===================================================================== */
+const VIDEO_URL = "";   // optional: Link zu einem Video; dann erscheint am Ende von Level 1 der Knopf „Video (optional)“
+
+const CONTENT = {
+  titel: "Mission 1923",
+  satz: "Die Republik in Gefahr – finde heraus, warum!",
+  bruecke: "Schon 1919: viel Wut auf die Republik.",
+  begriffe: {
+    Inflation: "Geld verliert Wert. Preise steigen.",
+    Reparationen: "Zahlungen an die Sieger des Krieges.",
+    Putsch: "Gewaltsamer Versuch, die Regierung zu stürzen.",
+    Rentenmark: "Neues, stabiles Geld ab November 1923.",
+    Extremisten: "Menschen mit radikalen Zielen, oft gewaltbereit."
+  },
+  // Level 1
+  brot: [["Dez. 1919", 0.8], ["Jan. 1923", 250], ["Aug. 1923", 69000], ["Sept. 1923", 1.5e6], ["Okt. 1923", 174e6], ["Nov. 1923", 201e9]],
+  brotFrage: { niveau: 2, frage: "Was passiert mit dem Geld?", optionen: ["Es wird wertlos.", "Es wird mehr wert.", "Es bleibt gleich."], richtig: 0, loesung: "Es wird wertlos." },
+  kette: { niveau: 2, karten: [["💣", "Krieg auf Schulden"], ["📜", "Reparationen zahlen"], ["🏭", "1923: Ruhrgebiet besetzt"], ["✊", "Streik, Staat zahlt Löhne"], ["🖨️", "Staat druckt Geld"]],
+    info: { 2: "Frankreich und Belgien. Lieferungen fehlten." } },
+  einkaufen: { niveau: 3, jetzt: 4, spaeter: 1, erkenntnis: "Sofort ausgeben!" },
+  sortieren: { niveau: 2, figuren: [
+    { name: "Sparerin", ic: "🏦", korb: "verlierer", grund: "Erspartes ist weg." },
+    { name: "Rentner", ic: "👴", korb: "verlierer", grund: "Rente reicht nicht mehr." },
+    { name: "Arbeiter", ic: "💶", korb: "verlierer", grund: "Lohn schnell wertlos." },
+    { name: "Fabrikbesitzer", ic: "🏭", korb: "gewinner", grund: "Maschinen behalten Wert." },
+    { name: "Bauer", ic: "🌾", korb: "gewinner", grund: "Land behält Wert." },
+    { name: "Schuldner", ic: "📄", korb: "gewinner", grund: "Schulden werden wertlos." } ] },
+  rentenFrage: { niveau: 1, frage: "Was bleibt?", optionen: ["Armut und Wut", "Reichtum für alle", "Alles ist wieder gut"], richtig: 0, loesung: "Armut und Wut." },
+  bonus: ["Staat", "Schuldner", "Besitzer von Fabriken und Land"],
+  // Level 2
+  plan: [
+    { zeit: "8. Nov., abends", ort: "Bürgerbräukeller", satz: "Hitler stürmt mit Bewaffneten eine Versammlung.", film: "keller", ic: "🍺" },
+    { zeit: "Nacht", ort: "", satz: "Eine Abgeordnete organisiert den Widerstand.", name: "Ellen Ammann", mutig: true, ic: "📞" },
+    { zeit: "9. Nov.", ort: "Marsch", satz: "Hitler hofft auf die Armee.", film: "marsch", ic: "🚶" },
+    { zeit: "9. Nov., mittags", ort: "Feldherrnhalle", satz: "Polizei stoppt den Putsch. 20 Tote.", folge: true, ic: "🛑" }
+  ],
+  steckbrief: { niveau: 2, felder: [
+    { lab: "Wer?", optionen: ["Hitler, NSDAP (rechtsextrem)", "Kommunisten (linksextrem)", "die Reichsregierung"], richtig: 0 },
+    { lab: "Wann/Wo?", optionen: ["8./9. Nov. 1923, München", "März 1920, Berlin", "1919, Weimar"], richtig: 0 },
+    { lab: "Ziel?", optionen: ["Demokratie abschaffen", "Kaiser zurückholen", "Inflation beenden"], richtig: 0 },
+    { lab: "Verlauf?", optionen: ["Polizei stoppt Putsch", "Armee hilft Hitler", "Generalstreik"], richtig: 0 },
+    { lab: "Ergebnis?", optionen: ["gescheitert", "erfolgreich", "Neuwahlen"], richtig: 0 } ] },
+  november: { niveau: 3, frage: "Wen meinte Hitler?", optionen: ["Die Politiker der Republik", "Diebe in München", "Soldaten im Krieg"], richtig: 0, ok: "Eine Lüge – wie die Dolchstoßlegende." },
+  urteil: { niveau: 3, optionen: ["lebenslang", "10 Jahre", "5 Jahre"], aufloesung: "5 Jahre – nach 9 Monaten frei.",
+    frage: "Was lernt Hitler?", antworten: ["Macht über Wahlen holen", "Demokratie ist gut", "Aufgeben"], richtig: 0 },
+  finale: { niveau: 2, kette: [["💸", "Inflation"], ["😟", "Not"], ["😠", "Wut"], ["📣", "Extremisten"]], satz: "Not stärkt Extremisten." },
+  quiz: [
+    { f: "Inflation heißt?", o: ["Geld verliert Wert", "Geld gewinnt Wert", "Preise sinken"] },
+    { f: "Brot, Nov. 1923?", o: ["201 Milliarden Mark", "250 Mark", "1,5 Millionen Mark"] },
+    { f: "Warum druckte der Staat Geld?", o: ["Schulden und Reparationen", "Die Wirtschaft boomte", "Für Geschenke"] },
+    { f: "Wer verlor am meisten?", o: ["Sparer", "Fabrikbesitzer", "Schuldner"] },
+    { f: "Ende der Inflation?", o: ["Rentenmark", "Hitlerputsch", "Ruhrbesetzung"] },
+    { f: "Wo begann der Putsch?", o: ["Bürgerbräukeller", "Feldherrnhalle", "Berlin"] },
+    { f: "Wer stoppte den Marsch?", o: ["Polizei", "Armee", "Arbeiter"] },
+    { f: "Hitlers Strafe?", o: ["5 Jahre, nach 9 Monaten frei", "lebenslang", "Todesstrafe"] }
+  ],   // jeweils die erste Antwort ist richtig; angezeigt wird gemischt
+  merk: [
+    "<b>Hyperinflation:</b> Ursache: Reparationen → Geld drucken · Folge: Ersparnisse wertlos · Ende: Rentenmark",
+    "<b>Hitlerputsch:</b> Wer? Hitler, NSDAP · Ziel: Demokratie abschaffen · Verlauf: Polizei stoppt Putsch · Folge: mildes Urteil",
+    "<b>Not stärkt Extremisten.</b>"
+  ]
+};
+// Ablauf: Stationen mit Stempel
+const SCHRITTE = [
+  { id: "brot", level: 1, nr: "1.1", titel: "Brot-Zeitmaschine", stempel: "🍞" },
+  { id: "presse", level: 1, nr: "1.2", titel: "Notenpresse", stempel: "🖨️", niveau: 1 },
+  { id: "kette", level: 1, nr: "1.3", titel: "Warum?", stempel: "⛓️" },
+  { id: "zahltag", level: 1, nr: "1.4", titel: "Zahltag", stempel: "🧺" },
+  { id: "sort", level: 1, nr: "1.5", titel: "Gewinner oder Verlierer?", stempel: "⚖️" },
+  { id: "rente", level: 1, nr: "1.6", titel: "Das Ende", stempel: "💵" },
+  { id: "plan", level: 2, nr: "2.1", titel: "München, 8./9. Nov. 1923", stempel: "🗺️", niveau: 1 },
+  { id: "steck", level: 2, nr: "2.2", titel: "Steckbrief", stempel: "📋" },
+  { id: "nov", level: 2, nr: "2.3", titel: "„Novemberverbrecher“", stempel: "📰" },
+  { id: "urteil", level: 2, nr: "2.4", titel: "Das Urteil", stempel: "🔨" },
+  { id: "finale", level: 3, nr: "★", titel: "Finale", stempel: "🔗" },
+  { id: "quiz", level: 3, nr: "?", titel: "Quiz", stempel: "🏅", niveau: 1 }
+];
+
+/* =====================================================================
+   Programm
+   ===================================================================== */
+const KEY = "mission-1923-v1";
+const $app = document.getElementById("app"), $pop = document.getElementById("pop");
+const HILFE = ["k", "q", "t"];
+const Q = (() => { try { return new URLSearchParams(location.search); } catch (e) { return new URLSearchParams(""); } })();
+const LEHRER = Q.get("lehrer") === "1";
+function startStufe() { const n = +Q.get("stufe") || 2; return HILFE[Math.min(3, Math.max(1, n)) - 1]; }
+function fresh() { return { seite: "start", name: "", eff: startStufe(), lv: {}, fehler: {}, fertig: {}, neuStempel: null, a: {}, brotMax: 0, brotIdx: 0,
+  kette: null, ketteOk: false, einkauf: null, sort: {}, sortGeprueft: false, plan: 0, planAuf: null, steck: {}, urteil: null, finale: 0, quiz: { i: 0, punkte: 0, antw: {} }, bonus: {}, menue: false }; }
+let st = fresh();
+try { const s = localStorage.getItem(KEY); if (s) st = Object.assign(fresh(), JSON.parse(s)); } catch (e) {}
+st.menue = false;
+function save() { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) {} }
+function done() { save(); render(); }
+{ const ap = Element.prototype.append; Element.prototype.append = function (...k) { return ap.apply(this, k.filter(x => x !== null && x !== undefined && x !== false && x !== "")); }; }
+function h(tag, props, ...kids) {
+  const e = document.createElement(tag);
+  if (props) for (const k in props) { const v = props[k]; if (v === null || v === undefined || v === false) continue;
+    if (k === "class") e.className = v; else if (k === "text") e.textContent = v; else if (k === "html") e.innerHTML = v;
+    else if (k === "style") e.setAttribute("style", v); else if (k.startsWith("on")) e[k] = v; else e.setAttribute(k, v === true ? "" : v); }
+  kids.flat(Infinity).forEach(c => { if (c === null || c === undefined || c === false || c === "") return; e.append(c.nodeType ? c : String(c)); });
+  return e;
+}
+function mix(arr, salt) {
+  let x = 2166136261; for (const c of String(salt)) { x ^= c.charCodeAt(0); x = Math.imul(x, 16777619) >>> 0; }
+  const a = arr.slice(); for (let i = a.length - 1; i > 0; i--) { x ^= x << 13; x >>>= 0; x ^= x >>> 17; x ^= x << 5; x >>>= 0; const j = x % (i + 1); [a[i], a[j]] = [a[j], a[i]]; }
+  return a;
+}
+const fmt = n => n.toLocaleString("de-DE");
+
+/* ---------- Hilfen, Punkte, Stempel ---------- */
+function L(id) { if (!st.lv[id]) st.lv[id] = st.eff; return st.lv[id]; }
+function A(key) { return st.a[key] || (st.a[key] = { v: 0, fertig: false, punkt: false, msg: null, wahl: null }); }
+function werte(key, station, ok, okText, loesung, fastText) {    // 2 Fehlversuche → Lösung
+  const a = A(key); if (a.fertig) return;
+  if (ok) { a.fertig = true; a.punkt = a.v === 0; a.msg = { t: "ok", x: okText || "Richtig!" }; }
+  else { a.v++; st.fehler[station] = (st.fehler[station] || 0) + 1;
+    if (a.v >= 2) { a.fertig = true; a.msg = { t: "loes", x: "Lösung: " + loesung }; } else a.msg = { t: "no", x: fastText || "Fast – nochmal!" }; }
+}
+function meldung(key) { const a = st.a[key]; return a && a.msg ? h("div", { class: "msg " + a.msg.t, text: (a.msg.t === "ok" ? "✓ " : "") + a.msg.x }) : null; }
+function punkte() { return Object.values(st.a).filter(a => a.punkt).length + st.quiz.punkte; }
+const OHNE_ANPASSUNG = ["presse", "plan", "finale", "quiz"];   // Stationen ohne Aufgabe mit Fehlversuchen
+function stationFertig(id) {
+  if (st.fertig[id]) return;
+  st.fertig[id] = true; st.neuStempel = id;
+  if (OHNE_ANPASSUNG.includes(id)) return;
+  const f = st.fehler[id] || 0; let n = HILFE.indexOf(st.eff);   // stille Anpassung
+  if (f >= 2) n = Math.max(0, n - 1); else if (f === 0) n = Math.min(2, n + 1);
+  st.eff = HILFE[n];
+}
+function tippAb(id) { return { k: 0, q: 1, t: 2 }[L(id)]; }
+
+/* ---------- Auswahlfragen (Stufe 1: nur 2 Antworten) ---------- */
+function auswahl(key, station, q, opts) {
+  opts = opts || {};
+  const a = A(key), lv = L(station), r = q.richtig;
+  let idx = q.optionen.map((o, i) => i); if (lv === "k") idx = idx.filter(i => i === r || i === idx.filter(j => j !== r)[0]);
+  return h("div", {}, q.frage ? h("div", { class: "frage", text: q.frage }) : null,
+    h("div", { class: "optionen" }, mix(idx, key).map(i => h("button", { type: "button", disabled: a.fertig,
+      class: "option" + (a.fertig && i === r ? " richtig" : a.wahl === i && i !== r ? " falsch" : "") + (LEHRER && i === r ? " lehrer" : ""),
+      onclick: () => { a.wahl = i; werte(key, station, i === r, opts.ok || "Richtig!", q.loesung || q.optionen[r]); if (opts.nach) opts.nach(); done(); } }, q.optionen[i]))),
+    meldung(key));
+}
+
+/* ---------- Fachbegriffe zum Antippen, Vorlesen ---------- */
+function begriff(wort) { return h("span", { class: "begriff", tabindex: "0", onclick: ev => { ev.stopPropagation(); zeigePop(ev.currentTarget, wort + ": " + CONTENT.begriffe[wort]); } }, wort); }
+function zeigePop(el, text) {
+  const r = el.getBoundingClientRect(); $pop.textContent = text; $pop.style.display = "block";
+  $pop.style.left = Math.max(8, Math.min(window.innerWidth - 270, r.left)) + "px"; $pop.style.top = (r.bottom + 8) + "px";
+}
+document.addEventListener("click", () => { $pop.style.display = "none"; });
+const SPRACHE = "speechSynthesis" in window && typeof SpeechSynthesisUtterance !== "undefined";
+function vorlesen(text) {
+  if (!SPRACHE) return null;
+  return h("button", { class: "vorlesen", type: "button", "aria-label": "Vorlesen", onclick: () => { try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(text); u.lang = "de-DE"; u.rate = .95; speechSynthesis.speak(u); } catch (e) {} } }, "🔊");
+}
+
+/* ---------- Ziehen (Touch und Maus) oder Antippen ---------- */
+let drag = null, wahl = null; const ABLEGEN = {};
+function ziehbar(el, gruppe, id) {
+  el.classList.add("chip"); if (wahl && wahl.gruppe === gruppe && wahl.id === id) el.classList.add("wahl");
+  el.addEventListener("pointerdown", ev => { if (ev.button > 0) return; drag = { gruppe, id, el, x0: ev.clientX, y0: ev.clientY, moved: false, ueber: null }; try { el.setPointerCapture(ev.pointerId); } catch (e) {} });
+  el.addEventListener("pointermove", ev => {
+    if (!drag || drag.el !== el) return;
+    if (!drag.moved && Math.hypot(ev.clientX - drag.x0, ev.clientY - drag.y0) > 8) { drag.moved = true; const r = el.getBoundingClientRect(); drag.dx = drag.x0 - r.left; drag.dy = drag.y0 - r.top;
+      drag.ghost = el.cloneNode(true); drag.ghost.classList.add("ghost"); drag.ghost.style.width = r.width + "px"; document.body.append(drag.ghost); el.classList.add("unterwegs"); }
+    if (drag.moved) { ev.preventDefault(); drag.ghost.style.left = (ev.clientX - drag.dx) + "px"; drag.ghost.style.top = (ev.clientY - drag.dy) + "px";
+      const z = zielUnter(ev.clientX, ev.clientY, gruppe); if (drag.ueber !== z) { if (drag.ueber) drag.ueber.classList.remove("drueber"); if (z) z.classList.add("drueber"); drag.ueber = z; } }
+  });
+  const ende = (ev, abbruch) => { if (!drag || drag.el !== el) return; const d = drag; drag = null; if (d.ueber) d.ueber.classList.remove("drueber");
+    if (d.moved) { d.ghost.remove(); el.classList.remove("unterwegs"); const z = abbruch ? null : zielUnter(ev.clientX, ev.clientY, gruppe); if (z) { wahl = null; ABLEGEN[gruppe](id, z.dataset.ziel); } }
+    else if (!abbruch) { wahl = wahl && wahl.gruppe === gruppe && wahl.id === id ? null : { gruppe, id }; render(); } };
+  el.addEventListener("pointerup", ev => ende(ev, false)); el.addEventListener("pointercancel", ev => ende(ev, true));
+  return el;
+}
+function zielUnter(x, y, gruppe) { const e = document.elementFromPoint(x, y); if (!e) return null; const z = e.closest("[data-ziel]"); return z && z.dataset.zielg === gruppe ? z : null; }
+function ziel(el, gruppe, zid) {
+  el.dataset.zielg = gruppe; el.dataset.ziel = zid;
+  el.addEventListener("click", ev => { if (ev.target.closest && ev.target.closest(".chip")) return; if (wahl && wahl.gruppe === gruppe) { const w = wahl; wahl = null; ABLEGEN[gruppe](w.id, zid); } });
+  return el;
+}
+
+/* =====================================================================
+   Kurzfilme (SVG/CSS, Stummfilm-Look)
+   ===================================================================== */
+const SVGNS = "http://www.w3.org/2000/svg";
+function figur(x, y, s, extra) {                     // neutrale Silhouette
+  return '<g transform="translate(' + x + ' ' + y + ') scale(' + (s || 1) + ')" fill="#1b1b1b"><circle cx="0" cy="-30" r="7"/><path d="M-9 -21h18l3 22h-5l-2 20h-4l-1-18h-1l-1 18h-4l-2-20h-5z"/>' + (extra || "") + "</g>";
+}
+const GEWEHR = '<rect x="8" y="-26" width="3" height="30" transform="rotate(25 9 -12)"/>';
+const FILME = {
+  presse: { dauer: 10.5, tafeln: [[0, 2.4, "1923: Der Staat druckt Geld."]], zahlen: [[2.6, "1 000 Mark"], [5.0, "1 Million Mark"], [7.4, "1 Milliarde Mark"]],
+    svg: () => {
+      let s = '<rect width="400" height="225" fill="#d9c9a3"/><rect y="185" width="400" height="40" fill="#b9a47a"/>' +
+        '<rect x="60" y="70" width="120" height="115" rx="6" fill="#3a3a3a"/><rect x="72" y="58" width="96" height="16" fill="#2a2a2a"/>' +
+        '<circle class="rolle" cx="95" cy="110" r="18" fill="#5a5a5a" stroke="#222" stroke-width="4" stroke-dasharray="8 6"/><circle class="rolle" cx="145" cy="110" r="18" fill="#5a5a5a" stroke="#222" stroke-width="4" stroke-dasharray="8 6"/>' +
+        '<rect x="176" y="142" width="22" height="10" fill="#2a2a2a"/>' +
+        '<text class="zahl" id="zahl" x="300" y="45" text-anchor="middle" font-size="22" font-weight="700" fill="#1b1b1b"></text>';
+      const delays = [2.6, 3.4, 4.1, 4.7, 5.2, 5.6, 6.0, 6.3, 6.6, 6.85, 7.1, 7.3, 7.5, 7.7, 7.85, 8.0, 8.15, 8.3];
+      delays.forEach((d, i) => { const dx = 110 + (i % 5) * 12, dy = 30 - Math.floor(i / 5) * 9, r = (i * 37 % 30) - 15;
+        s += '<g class="note" style="animation-delay:' + d + 's;--dx:' + dx + 'px;--dy:' + dy + 'px;--rot:' + r + 'deg"><rect x="180" y="140" width="40" height="20" rx="2" fill="#e8dcb5" stroke="#6b5a35"/><text x="200" y="154" font-size="9" text-anchor="middle" fill="#6b5a35">MARK</text></g>'; });
+      return s;
+    } },
+  zahltag: { dauer: 11, tafeln: [[0, 2.4, "Schnell! Abends ist’s weniger wert."]], schild: [[3.4, "Brot ↑"], [5.2, "Brot ↑↑"], [6.8, "Brot ↑↑↑"]],
+    svg: () => '<rect width="400" height="225" fill="#d9c9a3"/><rect y="185" width="400" height="40" fill="#b9a47a"/>' +
+      '<rect x="10" y="80" width="70" height="105" fill="#6b5a45"/><text x="45" y="100" text-anchor="middle" font-size="11" fill="#f1e6c8">FABRIK</text>' +
+      '<rect x="300" y="70" width="90" height="115" fill="#8a6f4a"/><rect x="310" y="120" width="30" height="65" fill="#3a2e20"/><text x="345" y="88" text-anchor="middle" font-size="12" fill="#f1e6c8">BÄCKER</text>' +
+      '<g class="preisschild" id="schild"><rect x="345" y="110" width="44" height="34" rx="4" fill="#f1e6c8" stroke="#1b1b1b" stroke-width="2"/><text id="schildtext" x="367" y="131" text-anchor="middle" font-size="10" font-weight="700" fill="#1b1b1b">Brot</text></g>' +
+      '<g class="laeufer"><g class="wippen">' + figur(95, 185, 1.4, '<rect x="9" y="-14" width="22" height="13" rx="3" fill="#c9b27a" stroke="#1b1b1b"/><rect x="12" y="-20" width="8" height="6" fill="#e8dcb5"/><rect x="20" y="-19" width="8" height="6" fill="#e8dcb5"/>') + "</g></g>" },
+  keller: { dauer: 10.5, tafeln: [[0, 2.4, "8. November 1923, München"]],
+    svg: () => {
+      let s = '<rect width="400" height="225" fill="#cdb98f"/><rect y="180" width="400" height="45" fill="#a58d62"/><rect x="0" y="0" width="400" height="18" fill="#b8a173"/>' +
+        '<rect class="tuerrahmen" x="14" y="92" width="44" height="88" fill="#2a2016"/><rect class="tuer" x="14" y="92" width="44" height="88" fill="#6b5236" stroke="#2a2016" stroke-width="2"/>' +
+        '<rect x="330" y="128" width="30" height="52" fill="#4a3a26"/>' + figur(345, 128, 1.2);
+      [[110, 150], [170, 150], [230, 150], [290, 150]].forEach(([x, y]) => { s += '<rect x="' + (x - 26) + '" y="' + (y + 6) + '" width="52" height="8" fill="#5a4630"/>'; });
+      s += '<g class="ducken">'; [90, 130, 150, 190, 210, 250, 270, 310].forEach((x, i) => { s += figur(x, 168 + (i % 2) * 4, .9); }); s += "</g>";
+      s += '<g class="eindringen">' + figur(70, 180, 1.25, GEWEHR) + figur(48, 182, 1.2, GEWEHR) + figur(92, 182, 1.2, GEWEHR) + "</g>";
+      s += '<circle class="blitz" cx="80" cy="16" r="40" fill="#fffbe8"/>';
+      for (let i = 0; i < 14; i++) s += '<rect class="putz" style="animation-delay:' + (6.7 + (i % 5) * .12) + 's" x="' + (50 + i * 9) + '" y="' + (18 + (i % 3) * 4) + '" width="4" height="4" fill="#efe6cf"/>';
+      return s;
+    } },
+  marsch: { dauer: 12, tafeln: [[0, 2.2, "9. November 1923"], [10, 2, "Schüsse. 20 Tote."]],
+    svg: () => {
+      let s = '<rect width="400" height="225" fill="#e3d6b4"/>' +
+        '<path d="M310 0 C 300 60, 330 110, 300 225" stroke="#9fb4c0" stroke-width="22" fill="none"/>' +
+        '<path d="M345 150 L300 140 L215 128 L200 50" stroke="#b9a47a" stroke-width="10" fill="none" stroke-linecap="round"/>' +
+        '<rect x="330" y="140" width="40" height="22" fill="#6b5a45"/><text x="350" y="176" font-size="9" text-anchor="middle">Bürgerbräukeller</text>' +
+        '<rect x="200" y="120" width="30" height="16" fill="#8a7a5a"/><text x="215" y="150" font-size="9" text-anchor="middle">Marienplatz</text>' +
+        '<rect x="180" y="26" width="44" height="22" fill="#6b5a45"/><text x="202" y="20" font-size="9" text-anchor="middle">Feldherrnhalle</text>';
+      s += '<g class="polizei">'; for (let i = 0; i < 7; i++) s += '<rect x="' + (176 + i * 8) + '" y="54" width="6" height="12" fill="#2a3a55"/>'; s += "</g>";
+      s += '<g class="marsch">'; for (let i = 0; i < 12; i++) { const dx = ((i * 53) % 60) - 30, dy = ((i * 29) % 40) - 10;
+        s += '<circle class="weg" style="--dx:' + dx + 'px;--dy:' + (dy + 20) + 'px" cx="' + (350 + (i % 4) * 6) + '" cy="' + (148 + Math.floor(i / 4) * 6) + '" r="3" fill="#1b1b1b"/>'; } s += "</g>";
+      return s;
+    } },
+  rente: { dauer: 5, tafeln: [],
+    svg: () => {
+      let s = '<rect width="400" height="225" fill="#d9c9a3"/><g class="schrumpfen">';
+      for (let i = 0; i < 26; i++) s += '<rect x="' + (120 + (i * 37) % 150) + '" y="' + (80 + (i * 23) % 90) + '" width="40" height="20" rx="2" fill="#e8dcb5" stroke="#6b5a35" transform="rotate(' + ((i * 41) % 50 - 25) + ' 200 120)"/>';
+      s += '</g><g class="rentenmark"><rect x="130" y="80" width="140" height="70" rx="6" fill="#efe2b6" stroke="#6b5a35" stroke-width="3"/><text x="200" y="112" text-anchor="middle" font-size="18" font-weight="700" fill="#3a2e20">1 Rentenmark</text><text x="200" y="134" text-anchor="middle" font-size="10" fill="#3a2e20">1923</text></g>';
+      return s;
+    } }
+};
+let filmTimer = [];
+function film(id, titel) {
+  const F = FILME[id];
+  const wrap = h("div", { class: "film", "data-film": id });
+  const svg = document.createElementNS(SVGNS, "svg"); svg.setAttribute("viewBox", "0 0 400 225"); svg.setAttribute("class", "buehne"); svg.setAttribute("aria-hidden", "true"); svg.innerHTML = F.svg();
+  const tafel = h("div", { class: "tafel" }), play = h("button", { class: "play", type: "button", "aria-label": "Film abspielen" }, h("span", { text: "▶" }));
+  wrap.append(svg, h("div", { class: "korn" }), h("div", { class: "flacker" }), tafel, h("div", { class: "hinweis", text: "Szene nachgestellt" }), play);
+  play.onclick = () => {
+    filmTimer.forEach(clearTimeout); filmTimer = [];
+    svg.innerHTML = F.svg(); wrap.classList.remove("laeuft"); void wrap.offsetWidth; wrap.classList.add("laeuft"); play.style.display = "none";
+    const T = (s, fn) => filmTimer.push(setTimeout(fn, s * 1000));
+    F.tafeln.forEach(([a, d, text]) => { T(a, () => { tafel.textContent = text; tafel.classList.add("an"); }); T(a + d, () => tafel.classList.remove("an")); });
+    (F.zahlen || []).forEach(([a, z]) => T(a, () => { const t = svg.querySelector("#zahl"); if (t) t.textContent = z; }));
+    (F.schild || []).forEach(([a, z]) => T(a, () => { const t = svg.querySelector("#schildtext"), g = svg.querySelector("#schild"); if (t) t.textContent = z;
+      if (g) { g.style.animation = "none"; void g.getBBox(); g.style.animation = ""; g.style.transformBox = "fill-box"; g.style.transformOrigin = "center"; g.animate([{ transform: "scale(1)" }, { transform: "scale(1.5)" }, { transform: "scale(1.15)" }], { duration: 450, fill: "forwards" }); } }));
+    T(F.dauer, () => { wrap.classList.remove("laeuft"); play.style.display = ""; play.firstChild.textContent = "↻"; st.a["film-" + id] = { fertig: true }; if (id === "presse") stationFertig("presse"); save(); if (titel !== false) render(); });
+  };
+  return h("div", {}, titel ? h("p", { class: "filmtitel", text: titel }) : null, wrap);
+}
+
+/* =====================================================================
+   Stationen
+   ===================================================================== */
+function station(s, inhalt, vorleseText) {
+  const k = h("div", { class: "karte" + (st.fertig[s.id] ? " gold" : "") }, vorlesen(vorleseText || s.titel),
+    h("div", { class: "stkopf" }, h("div", { class: "nr" + (s.level === 2 ? " rot" : ""), text: s.nr }), h("h1", { text: s.titel })));
+  inhalt.forEach(x => k.append(x));
+  return k;
+}
+function weiterKnopf(s, frei) {
+  const i = SCHRITTE.indexOf(s), naechster = SCHRITTE[i + 1];
+  if (!(frei || LEHRER)) return null;
+  const extra = s.id === "rente" && VIDEO_URL ? h("button", { class: "btn", type: "button", onclick: () => window.open(VIDEO_URL, "_blank", "noopener") }, "Video (optional)") : null;
+  return h("div", { class: "weiter reihe" }, extra, h("button", { class: "btn primary", type: "button", onclick: () => geh(naechster ? naechster.id : "ergebnis") }, "Weiter ›"));
+}
+
+/* ---------- 1.1 Brot-Zeitmaschine ---------- */
+let brotAnim = null;
+function geldSvg(i) {                                  // Geldbeutel → Koffer → Schubkarre
+  const scheine = n => { let s = ""; for (let k = 0; k < n; k++) s += '<rect x="' + (60 + (k * 23) % 90) + '" y="' + (58 - Math.floor(k / 4) * 7) + '" width="34" height="14" rx="2" fill="#e8dcb5" stroke="#6b5a35"/>'; return s; };
+  if (i <= 1) return '<svg viewBox="0 0 200 140"><path d="M60 60 Q100 30 140 60 L150 120 Q100 135 50 120 Z" fill="#8a6f4a" stroke="#1C1C1C" stroke-width="3"/><path d="M85 55 Q100 40 115 55" fill="none" stroke="#1C1C1C" stroke-width="3"/>' + (i ? '<rect x="80" y="42" width="40" height="14" fill="#e8dcb5" stroke="#6b5a35"/>' : "") + '<text x="100" y="105" text-anchor="middle" font-size="14" fill="#fff">Geldbeutel</text></svg>';
+  if (i === 2) return '<svg viewBox="0 0 200 140"><rect x="40" y="60" width="120" height="70" rx="8" fill="#6b5236" stroke="#1C1C1C" stroke-width="3"/><path d="M80 60 v-12 h40 v12" fill="none" stroke="#1C1C1C" stroke-width="4"/>' + scheine(6) + '<text x="100" y="105" text-anchor="middle" font-size="14" fill="#fff">Koffer</text></svg>';
+  return '<svg viewBox="0 0 200 140"><path d="M30 60 L170 60 L150 110 L50 110 Z" fill="#7a7a7a" stroke="#1C1C1C" stroke-width="3"/><circle cx="100" cy="122" r="14" fill="#3a3a3a"/><path d="M170 60 L195 50" stroke="#1C1C1C" stroke-width="5"/>' + scheine(i === 3 ? 8 : i === 4 ? 12 : 16) + '<text x="100" y="98" text-anchor="middle" font-size="14" fill="#fff">Schubkarre</text></svg>';
+}
+function preisText(v) { if (v < 1) return v.toFixed(2).replace(".", ",") + " Mark"; if (v < 1e6) return fmt(Math.round(v)) + " Mark";
+  if (v < 1e9) return fmt(Math.round(v / 1e5) / 10).replace(/,0$/, "") + " Millionen Mark"; return fmt(Math.round(v / 1e8) / 10).replace(/,0$/, "") + " Milliarden Mark"; }
+function brotView(s) {
+  const B = CONTENT.brot, i = st.brotIdx;
+  const preis = h("div", { class: "preis", text: preisText(B[i][1]) }, h("small", { text: B[i][1] >= 1e6 ? fmt(Math.round(B[i][1])) + " Mark" : "1 Kilo Brot" }));
+  const monat = h("div", { class: "monat", text: B[i][0] }), geld = h("div", { class: "geld", html: geldSvg(i) });
+  const r = h("input", { type: "range", min: "0", max: String(B.length - 1), step: "1", value: String(i), "aria-label": "Zeit" });
+  r.oninput = () => { const neu = +r.value, alt = st.brotIdx; st.brotIdx = neu; st.brotMax = Math.max(st.brotMax, neu); save();
+    monat.textContent = B[neu][0]; geld.innerHTML = geldSvg(neu); cancelAnimationFrame(brotAnim);
+    const a = Math.log10(B[alt][1] + 1), b = Math.log10(B[neu][1] + 1), t0 = performance.now();
+    const step = t => { const p = Math.min(1, (t - t0) / 700), v = Math.pow(10, a + (b - a) * p) - 1; preis.firstChild.textContent = preisText(p === 1 ? B[neu][1] : v);
+      preis.lastChild.textContent = B[neu][1] >= 1e6 ? fmt(Math.round(p === 1 ? B[neu][1] : v)) + " Mark" : "1 Kilo Brot"; if (p < 1) brotAnim = requestAnimationFrame(step); };
+    brotAnim = requestAnimationFrame(step);
+    if (neu === B.length - 1 && !document.querySelector("[data-brotfrage]")) render(); };
+  const inhalt = [h("p", { class: "muted", text: "👆 Schieb die Zeit vor." }),
+    h("div", { class: "zeitmaschine" },
+      h("div", { class: "brotbox" }, h("div", { style: "font-size:5rem;line-height:1", text: "🍞" }), monat, preis),
+      geld),
+    r, h("div", { class: "skala" }, B.map(b => h("span", { text: b[0].replace(" 19", " ’") })))];
+  if (st.brotMax === B.length - 1 || LEHRER) {
+    const q = CONTENT.brotFrage, a = A("brot");
+    inhalt.push(h("div", { "data-brotfrage": "1", style: "margin-top:14px" }, auswahl("brot", "brot", q, { nach: () => { if (A("brot").fertig) stationFertig("brot"); } })));
+    if (a.fertig) inhalt.push(h("div", { class: "begriffskarte" }, h("b", { text: "Inflation" }), h("div", { text: "= " + CONTENT.begriffe.Inflation })));
+  }
+  return [station(s, inhalt, "Brot-Zeitmaschine. Was kostet ein Kilo Brot?"), weiterKnopf(s, st.fertig.brot)];
+}
+
+/* ---------- 1.2 Notenpresse ---------- */
+function presseView(s) {
+  const fertig = st.fertig.presse;
+  return [station(s, [film("presse"), h("p", { style: "margin-top:10px;text-align:center;font-size:1.2rem" }, "Mehr Geld → weniger Wert. Das ist ", begriff("Inflation"), ".")], "Kurzfilm Notenpresse. Mehr Geld, weniger Wert."),
+    weiterKnopf(s, fertig)];
+}
+
+/* ---------- 1.3 Ursachen-Kette ---------- */
+let kDrag = null;
+function ketteView(s) {
+  const K = CONTENT.kette, n = K.karten.length, lv = L("kette");
+  if (!st.kette) { st.kette = mix(K.karten.map((k, i) => i), "kette-start"); if (st.kette.every((v, i) => v === i)) st.kette.reverse(); save(); }
+  if (lv === "k" && st.kette[0] !== 0) { const j = st.kette.indexOf(0); st.kette.splice(j, 1); st.kette.unshift(0); }   // Stufe 1: erste Karte liegt schon richtig
+  const a = A("kette"), fest = i => (lv === "k" && i === 0) || st.ketteTipp === i || a.fertig;
+  const verschiebe = (von, nach) => { if (nach < 0 || nach >= n || fest(von) || fest(nach)) return; const v = st.kette.splice(von, 1)[0]; st.kette.splice(nach, 0, v); st.ketteFalsch = null; done(); };
+  const liste = h("div", { class: "kette" });
+  st.kette.forEach((k, i) => {
+    const [ic, tx] = K.karten[k], falsch = st.ketteFalsch && st.ketteFalsch.includes(i);
+    const el = h("div", { class: "kglied" + (falsch ? " falsch" : "") + (a.fertig ? " richtig" : fest(i) ? " fest" : ""), "data-pos": i },
+      h("span", { class: "ic", text: ic }), h("span", { class: "tx" }, tx, K.info[k] ? h("button", { class: "info-i", type: "button", "aria-label": "Info", onclick: ev => { ev.stopPropagation(); zeigePop(ev.currentTarget, K.info[k]); } }, "i") : null),
+      fest(i) ? h("span", {}) : h("span", { class: "pf" }, h("button", { type: "button", "aria-label": "nach oben", onclick: () => verschiebe(i, i - 1) }, "▲"), h("button", { type: "button", "aria-label": "nach unten", onclick: () => verschiebe(i, i + 1) }, "▼")));
+    if (!fest(i)) el.addEventListener("pointerdown", ev => {
+      if (ev.target.closest("button")) return;
+      kDrag = { i, el, y0: ev.clientY, moved: false }; try { el.setPointerCapture(ev.pointerId); } catch (e) {}
+    });
+    el.addEventListener("pointermove", ev => { if (!kDrag || kDrag.el !== el) return;
+      if (!kDrag.moved && Math.abs(ev.clientY - kDrag.y0) > 8) { kDrag.moved = true; const r = el.getBoundingClientRect(); kDrag.ghost = el.cloneNode(true); kDrag.ghost.classList.add("ghost"); kDrag.ghost.style.width = r.width + "px"; kDrag.ghost.style.left = r.left + "px"; kDrag.dy = kDrag.y0 - r.top; document.body.append(kDrag.ghost); el.classList.add("zieht"); }
+      if (kDrag.moved) { ev.preventDefault(); kDrag.ghost.style.top = (ev.clientY - kDrag.dy) + "px"; } });
+    const ende = ev => { if (!kDrag || kDrag.el !== el) return; const d = kDrag; kDrag = null; if (!d.moved) return; d.ghost.remove(); el.classList.remove("zieht");
+      d.ghost.style.display = "none"; const t = document.elementFromPoint(ev.clientX, ev.clientY), z = t && t.closest(".kglied");
+      if (z) verschiebe(d.i, +z.dataset.pos); else render(); };
+    el.addEventListener("pointerup", ende); el.addEventListener("pointercancel", ende);
+    liste.append(el); if (i < n - 1) liste.append(h("div", { class: "kpfeil", text: "↓" }));
+  });
+  const zeigeTipp = !a.fertig && (st.fehler.kette || 0) >= tippAb("kette");
+  const inhalt = [h("p", { class: "muted", text: "✋ Ordne: Was kam zuerst?" }), liste,
+    !a.fertig ? h("div", { class: "reihe", style: "justify-content:center;margin-top:12px" },
+      h("button", { class: "btn primary", type: "button", onclick: () => {
+        const falsch = st.kette.map((v, i) => v === i ? -1 : i).filter(i => i >= 0);
+        st.ketteFalsch = falsch;
+        werte("kette", "kette", !falsch.length, "Richtig! Eine Kette.", "Krieg → Reparationen → Ruhr → Streik → Geld drucken");
+        if (A("kette").fertig) { st.kette = K.karten.map((k, i) => i); stationFertig("kette"); }
+        done(); } }, "Prüfen"),
+      zeigeTipp || LEHRER ? h("button", { class: "btn gold", type: "button", onclick: () => {
+        const p = st.kette.findIndex((v, i) => v !== i); if (p < 0) return; const j = st.kette.indexOf(p); st.kette.splice(j, 1); st.kette.splice(p, 0, p); st.ketteTipp = p; st.ketteFalsch = null; done(); } }, "💡 Tipp") : null) : null,
+    meldung("kette")];
+  return [station(s, inhalt, "Ordne die Ursachen."), weiterKnopf(s, st.fertig.kette)];
+}
+
+/* ---------- 1.4 Zahltag ---------- */
+function uhrSvg(stunde) { const w = (stunde % 12) * 30 - 90, x = 50 + 26 * Math.cos(w * Math.PI / 180), y = 50 + 26 * Math.sin(w * Math.PI / 180);
+  return '<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="44" fill="#fff" stroke="#1C1C1C" stroke-width="5"/><line x1="50" y1="50" x2="50" y2="14" stroke="#1C1C1C" stroke-width="4"/><line x1="50" y1="50" x2="' + x.toFixed(1) + '" y2="' + y.toFixed(1) + '" stroke="#B7352D" stroke-width="6" stroke-linecap="round"/><circle cx="50" cy="50" r="4"/><text x="50" y="80" text-anchor="middle" font-size="12" font-weight="700">' + stunde + ' Uhr</text></svg>'; }
+function zahltagView(s) {
+  const E = CONTENT.einkaufen, a = A("einkauf"), w = st.einkauf;
+  const inhalt = [film("zahltag", "Kurzfilm ▶"), h("h3", { style: "margin-top:16px", text: "👆 Du hast deinen Lohn. Was tust du?" }),
+    h("div", { class: "laden" }, h("div", { class: "uhr", html: uhrSvg(w === "warten" ? 18 : 12) }),
+      h("div", {}, h("div", { class: "reihe" },
+        h("button", { class: "btn" + (w === "jetzt" ? " primary" : ""), type: "button", disabled: a.fertig, onclick: () => { st.einkauf = "jetzt"; werte("einkauf", "zahltag", true, E.erkenntnis); stationFertig("zahltag"); done(); } }, "Jetzt kaufen"),
+        h("button", { class: "btn" + (w === "warten" ? " primary" : ""), type: "button", disabled: a.fertig, onclick: () => { st.einkauf = "warten"; werte("einkauf", "zahltag", false, "", E.erkenntnis, "Nur noch 1 Brot!"); if (A("einkauf").fertig) stationFertig("zahltag"); done(); } }, "Bis 18 Uhr warten")),
+        w ? h("div", { class: "brote", "aria-label": (w === "jetzt" ? E.jetzt : E.spaeter) + " Brote", text: "🍞".repeat(w === "jetzt" ? E.jetzt : E.spaeter) }) : null)),
+    meldung("einkauf"), a.fertig ? h("div", { class: "goldbox", text: E.erkenntnis }) : null];
+  return [station(s, inhalt, "Zahltag. Jetzt kaufen oder warten?"), weiterKnopf(s, st.fertig.zahltag)];
+}
+
+/* ---------- 1.5 Gewinner oder Verlierer ---------- */
+ABLEGEN.sort = (i, korb) => {
+  const f = CONTENT.sortieren.figuren[+i], lv = L("sort");
+  if (lv === "t" && !st.fertig.sort) { st.sort[i] = korb; st.sortGeprueft = false; done(); return; }
+  if (f.korb === korb) { st.sort[i] = korb; st.a["sort-msg"] = { msg: { t: "ok", x: f.grund } }; }
+  else { st.fehler.sort = (st.fehler.sort || 0) + 1; const z = (st.sortFehl = st.sortFehl || {}); z[i] = (z[i] || 0) + 1;
+    if (z[i] >= 2) { st.sort[i] = f.korb; st.a["sort-msg"] = { msg: { t: "loes", x: f.name + ": " + f.grund } }; }
+    else st.a["sort-msg"] = { msg: { t: "no", x: "Fast – nochmal!" } }; }
+  if (CONTENT.sortieren.figuren.every((g, j) => st.sort[j] === g.korb)) { st.a.sort = { fertig: true, punkt: !(st.fehler.sort), msg: null }; stationFertig("sort"); }
+  done();
+};
+function sortView(s) {
+  const S = CONTENT.sortieren, lv = L("sort"), offen = S.figuren.map((f, i) => i).filter(i => !st.sort[i]);
+  const korb = (id, gesicht, titel) => ziel(h("div", { class: "korb" }, h("div", { class: "gesicht", text: gesicht }), h("b", { text: titel }),
+    S.figuren.map((f, i) => st.sort[i] === id ? (lv === "t" && !st.fertig.sort ? ziehbar(h("button", { type: "button", class: st.sortGeprueft && f.korb !== id ? "falsch" : "" }, f.ic + " " + f.name), "sort", String(i))
+      : h("div", { class: "drin" }, f.ic + " " + f.name, h("small", { text: f.grund }))) : null)), "sort", id);
+  const inhalt = [h("p", { class: "muted", text: "✋ Wer verliert? Wer gewinnt?" }),
+    h("div", { class: "bank" }, offen.map(i => ziehbar(h("button", { type: "button" }, S.figuren[i].ic + " " + S.figuren[i].name), "sort", String(i)))),
+    h("div", { class: "koerbe" }, korb("verlierer", "😟", "Verlierer"), korb("gewinner", "😀", "Gewinner")),
+    lv === "t" && !st.fertig.sort && !offen.length ? h("div", { class: "weiter" }, h("button", { class: "btn primary", type: "button", onclick: () => {
+      st.sortGeprueft = true; const falsch = S.figuren.filter((f, i) => st.sort[i] !== f.korb).length;
+      if (!falsch) { st.a.sort = { fertig: true, punkt: !(st.fehler.sort), msg: { t: "ok", x: "Richtig!" } }; stationFertig("sort"); }
+      else { st.fehler.sort = (st.fehler.sort || 0) + 1;
+        if (st.fehler.sort >= 2) { S.figuren.forEach((f, i) => { st.sort[i] = f.korb; }); st.a.sort = { fertig: true, punkt: false, msg: { t: "loes", x: "So ist es richtig." } }; stationFertig("sort"); }
+        else st.a["sort-msg"] = { msg: { t: "no", x: "Fast – nochmal! Rote tauschen." } }; }
+      done(); } }, "Prüfen")) : null,
+    st.a["sort-msg"] && st.a["sort-msg"].msg ? h("div", { class: "msg " + st.a["sort-msg"].msg.t, text: st.a["sort-msg"].msg.x }) : null];
+  return [station(s, inhalt, "Wer verliert? Wer gewinnt?"), weiterKnopf(s, st.fertig.sort)];
+}
+
+/* ---------- 1.6 Ende der Inflation ---------- */
+function renteView(s) {
+  const inhalt = [film("rente", false), h("div", { style: "text-align:center;margin-top:12px" },
+      h("div", { style: "font-size:1.6rem;font-weight:700" }, "Nov. 1923: ", begriff("Rentenmark")),
+      h("div", { class: "preis", style: "font-size:1.7rem", text: "1 Rentenmark = 1 Billion Mark" })),
+    h("div", { style: "margin-top:12px" }, auswahl("rente", "rente", CONTENT.rentenFrage, { nach: () => { if (A("rente").fertig) stationFertig("rente"); } }))];
+  return [station(s, inhalt, "Neues Geld: die Rentenmark. Was bleibt?"), weiterKnopf(s, st.fertig.rente)];
+}
+
+/* ---------- 2.1 Stadtplan München ---------- */
+function planSvg() {
+  const P = CONTENT.plan, pins = [[352, 168], [120, 120], [300, 146], [202, 58]];
+  let s = '<svg viewBox="0 0 400 260" role="img" aria-label="Vereinfachter Stadtplan von München">' +
+    '<path d="M318 0 C 300 70, 340 140, 312 260" stroke="#8fb3c7" stroke-width="26" fill="none"/><text x="345" y="40" font-size="12" fill="#3e6a82" font-style="italic">Isar</text>' +
+    '<path d="M352 168 L304 150 L210 132 L202 70" stroke="#C9A227" stroke-width="6" fill="none" stroke-dasharray="10 6" stroke-linecap="round"/>' +
+    '<rect x="292" y="146" width="40" height="8" fill="#a99a78"/><text x="292" y="174" font-size="10" text-anchor="end">Ludwigsbrücke</text>' +
+    '<rect x="338" y="174" width="40" height="22" fill="#6b5a45"/><text x="358" y="210" font-size="10" text-anchor="middle">Bürgerbräukeller</text>' +
+    '<rect x="196" y="126" width="28" height="18" fill="#8a7a5a"/><text x="210" y="160" font-size="10" text-anchor="middle">Marienplatz</text>' +
+    '<rect x="182" y="30" width="44" height="20" fill="#6b5a45"/><text x="176" y="44" font-size="10" text-anchor="end">Odeonsplatz ·</text><text x="176" y="56" font-size="10" text-anchor="end">Feldherrnhalle</text>';
+  P.forEach((p, i) => { const [x, y] = pins[i], frei = i <= st.plan || LEHRER, aktiv = st.planAuf === i;
+    s += '<g class="pin' + (frei ? "" : " zu") + '" data-pin="' + i + '" role="button" aria-label="Station ' + (i + 1) + '"><circle cx="' + x + '" cy="' + y + '" r="22" fill="transparent"/>' +
+      '<path d="M' + x + ' ' + (y + 2) + ' l-12 -18 a14 14 0 1 1 24 0 z" fill="' + (aktiv ? "#C9A227" : i < st.plan ? "#1C1C1C" : "#B7352D") + '" stroke="#fff" stroke-width="2"/><text x="' + x + '" y="' + (y - 17) + '" text-anchor="middle" font-size="13" font-weight="700" fill="#fff">' + (i < st.plan ? "✓" : i + 1) + "</text></g>"; });
+  return s + "</svg>";
+}
+function planView(s) {
+  const P = CONTENT.plan, plan = h("div", { class: "plan", html: planSvg() });
+  plan.querySelectorAll(".pin").forEach(g => g.addEventListener("click", ev => { ev.stopPropagation(); const i = +g.dataset.pin; if (i > st.plan && !LEHRER) return; st.planAuf = i; done(); }));
+  const inhalt = [h("p", { class: "muted", text: "👆 Tippe die Pins der Reihe nach an." }), plan];
+  if (st.planAuf !== null && st.planAuf !== undefined) {
+    const p = P[st.planAuf], i = st.planAuf;
+    const karte = h("div", { class: "karte creme", style: "margin-top:12px" }, vorlesen(p.zeit + ". " + (p.name ? p.name + ". " : "") + p.satz),
+      h("div", { class: "ereignis" }, h("div", { class: "zeit" }, h("span", { class: "uhr-ic", text: "🕰️" }), p.zeit),
+        h("div", {}, h("div", { style: "font-size:2.4rem", text: p.ic }), p.name ? h("b", { text: p.name + " " }) : null, p.mutig ? h("span", { class: "mutig", text: "★ Mutig!" }) : null,
+          h("p", { style: "font-size:1.2rem;font-weight:700;margin:6px 0 0", text: p.satz }),
+          p.folge ? h("p", { style: "font-size:1.6rem;margin:8px 0 0", text: "🏃 Hitler flieht → 🔒 verhaftet" }) : null)));
+    if (p.film) karte.append(h("div", { style: "margin-top:12px" }, film(p.film, "Kurzfilm ▶")));
+    const filmOk = !p.film || (st.a["film-" + p.film] && st.a["film-" + p.film].fertig) || LEHRER;
+    if (i === st.plan && filmOk) karte.append(h("div", { class: "weiter" }, h("button", { class: "btn primary", type: "button", onclick: () => { st.plan = Math.min(P.length, st.plan + 1); if (st.plan >= P.length) stationFertig("plan"); st.planAuf = st.plan < P.length ? null : st.planAuf; done(); } }, i < P.length - 1 ? "Nächster Pin ›" : "Fertig ✓")));
+    else if (p.film && !filmOk) karte.append(h("p", { class: "muted", style: "margin-top:8px", text: "▶ Erst den Film ansehen." }));
+    inhalt.push(karte);
+  }
+  return [station(s, inhalt, "München, 8. und 9. November 1923. Tippe die Pins an."), weiterKnopf(s, st.fertig.plan)];
+}
+
+/* ---------- 2.2 Steckbrief ---------- */
+const SILHOUETTE = '<svg viewBox="0 0 140 170" aria-hidden="true"><circle cx="70" cy="58" r="30" fill="#2a2a2a"/><path d="M20 170 Q22 104 70 100 Q118 104 120 170 Z" fill="#2a2a2a"/><text x="70" y="150" text-anchor="middle" font-size="30" fill="#E2D6B5" font-weight="700">?</text></svg>';
+function steckbrief(fuerErgebnis) {
+  const S = CONTENT.steckbrief, lv = L("steck");
+  return h("div", { class: "steckbrief" }, h("div", { class: "kopfzeile", text: "STECKBRIEF" }), h("div", { style: "text-align:center;font-weight:700;margin-bottom:10px" }, "Hitler-", CONTENT.begriffe ? begriff("Putsch") : "Putsch", " 1923"),
+    h("div", { class: "sb-grid" }, h("div", { html: SILHOUETTE }),
+      h("div", {}, S.felder.map((f, i) => { const key = "steck" + i, a = A(key);
+        return h("div", { class: "sbfeld" }, h("span", { class: "lab", text: f.lab + " " }), a.fertig ? h("span", { class: "wert", text: f.optionen[f.richtig] }) : fuerErgebnis ? h("span", { class: "muted", text: "…" }) : null,
+          !a.fertig && !fuerErgebnis ? auswahl(key, "steck", f, { nach: () => { if (S.felder.every((g, j) => A("steck" + j).fertig)) stationFertig("steck"); } }) : null); }))));
+}
+function steckView(s) { return [station(s, [h("p", { class: "muted", text: "👆 Fülle den Steckbrief aus." }), steckbrief(false)], "Steckbrief zum Hitlerputsch."), weiterKnopf(s, st.fertig.steck)]; }
+
+/* ---------- 2.3 Novemberverbrecher ---------- */
+function novView(s) {
+  const N = CONTENT.november;
+  const inhalt = [h("div", { class: "plakat", text: "Novemberverbrecher" }),
+    auswahl("nov", "nov", N, { ok: N.ok, nach: () => { if (A("nov").fertig) stationFertig("nov"); } })];
+  if (A("nov").fertig && A("nov").msg && A("nov").msg.t === "loes") inhalt.push(h("div", { class: "msg ok", text: N.ok }));
+  return [station(s, inhalt, "Novemberverbrecher. Wen meinte Hitler?"), weiterKnopf(s, st.fertig.nov)];
+}
+
+/* ---------- 2.4 Das Urteil ---------- */
+function waageSvg(kippen) {
+  const w = kippen ? -14 : 0;
+  return '<svg viewBox="0 0 400 210" role="img" aria-label="Waage"><polygon points="190,200 210,200 200,70" fill="#1C1C1C"/><g class="balken" style="transform:rotate(' + w + 'deg)">' +
+    '<rect x="50" y="64" width="300" height="10" rx="5" fill="#1C1C1C"/><line x1="70" y1="70" x2="70" y2="110" stroke="#5A5A5A" stroke-width="2"/><line x1="330" y1="70" x2="330" y2="110" stroke="#5A5A5A" stroke-width="2"/>' +
+    '<g style="transform:rotate(' + (-w) + 'deg);transform-origin:70px 110px;transform-box:view-box"><rect x="10" y="110" width="120" height="52" rx="8" fill="#B7352D"/><text x="70" y="133" text-anchor="middle" font-size="13" fill="#fff" font-weight="700">Putsch</text><text x="70" y="152" text-anchor="middle" font-size="13" fill="#fff" font-weight="700">+ 20 Tote</text></g>' +
+    '<g style="transform:rotate(' + (-w) + 'deg);transform-origin:330px 110px;transform-box:view-box"><rect x="270" y="110" width="120" height="52" rx="8" fill="#C9A227"/><text x="330" y="142" text-anchor="middle" font-size="14" fill="#1C1C1C" font-weight="700">Urteil ?</text></g></g></svg>';
+}
+function urteilView(s) {
+  const U = CONTENT.urteil, gewaehlt = st.urteil !== null && st.urteil !== undefined;
+  const inhalt = [h("div", { class: "waage", html: waageSvg(gewaehlt) }), h("div", { class: "frage", text: "Was meinst du: Welches Urteil?" }),
+    h("div", { class: "optionen" }, U.optionen.map((o, i) => h("button", { type: "button", class: "option" + (gewaehlt && i === 2 ? " richtig" : st.urteil === i ? " falsch" : "") + (LEHRER && i === 2 ? " lehrer" : ""), disabled: gewaehlt,
+      onclick: () => { st.urteil = i; done(); } }, o)))];
+  if (gewaehlt) {
+    inhalt.push(h("div", { style: "text-align:center;margin-top:12px" }, h("div", { class: "preis", style: "font-size:1.6rem", text: U.aufloesung }), h("div", { style: "margin-top:10px" }, h("span", { class: "stempel-gross", text: "Mildes Urteil" }))),
+      h("div", { class: "karte creme", style: "margin-top:14px;display:flex;gap:14px;align-items:center" }, h("span", { style: "font-size:2.6rem", text: "📕" }), h("b", { style: "font-size:1.2rem", text: "In der Haft: „Mein Kampf“." })),
+      auswahl("urteil", "urteil", { frage: U.frage, optionen: U.antworten, richtig: U.richtig }, { nach: () => { if (A("urteil").fertig) stationFertig("urteil"); } }));
+  }
+  return [station(s, inhalt, "Das Urteil. Was meinst du?"), weiterKnopf(s, st.fertig.urteil)];
+}
+
+/* ---------- Finale ---------- */
+function finaleView(s) {
+  const F = CONTENT.finale, n = F.kette.length, k = st.finale;
+  const kette = h("div", { class: "kette-finale" });
+  F.kette.forEach(([ic, tx], i) => { if (i) kette.append(h("span", { class: "pf", text: "→" }));
+    kette.append(h("button", { type: "button", class: i < k ? "an" : "", disabled: i > k, onclick: () => { if (i === k) { st.finale++; if (st.finale >= n) { st.a.finale = { fertig: true, punkt: true }; stationFertig("finale"); } done(); } } },
+      h("span", { class: "ic", text: i <= k || LEHRER ? ic : "?" }), i < k || LEHRER ? (tx === "Extremisten" ? begriff("Extremisten") : tx) : "👆")); });
+  const inhalt = [h("p", { class: "muted", text: "👆 Tippe der Reihe nach." }), kette, k >= n ? h("div", { class: "goldbox", text: F.satz }) : null];
+  return [station(s, inhalt, "Finale. Inflation, Not, Wut, Extremisten."), weiterKnopf(s, st.fertig.finale)];
+}
+
+/* ---------- Quiz ---------- */
+function quizView(s) {
+  const Qz = CONTENT.quiz, z = st.quiz, lv = L("quiz");
+  if (z.i >= Qz.length) { stationFertig("quiz");
+    return [station(s, [h("div", { class: "goldbox", text: z.punkte + " von " + Qz.length + " richtig!" })], "Quiz fertig."), weiterKnopf(s, true)]; }
+  const q = Qz[z.i], antw = z.antw[z.i];
+  let idx = q.o.map((o, i) => i); if (lv === "k") idx = [0, 1 + (z.i % 2)];
+  const inhalt = [h("div", { class: "quizkopf" }, h("span", { text: "Frage " + (z.i + 1) + " / " + Qz.length }), h("span", { text: "✓ " + z.punkte })),
+    h("div", { class: "frage", style: "font-size:1.5rem", text: q.f }),
+    h("div", { class: "optionen" }, mix(idx, "q" + z.i).map(i => h("button", { type: "button", disabled: antw !== undefined,
+      class: "option" + (antw !== undefined && i === 0 ? " richtig" : antw === i && i ? " falsch" : "") + (LEHRER && i === 0 ? " lehrer" : ""),
+      onclick: () => { z.antw[z.i] = i; if (i === 0) z.punkte++; done(); } }, q.o[i]))),
+    antw !== undefined ? h("div", { class: "msg " + (antw === 0 ? "ok" : "loes"), text: antw === 0 ? "✓ Richtig!" : "Richtig ist: " + q.o[0] }) : null,
+    antw !== undefined ? h("div", { class: "weiter" }, h("button", { class: "btn primary", type: "button", onclick: () => { z.i++; done(); } }, "Weiter ›")) : null];
+  return [station(s, inhalt, q.f)];
+}
+
+/* ---------- Start, Ergebnis, Bonus ---------- */
+const DOLCH = '<svg viewBox="0 0 120 80" aria-hidden="true"><path d="M10 40 L60 34 L60 46 Z" fill="#9a9a9a" stroke="#1C1C1C" stroke-width="2"/><rect x="60" y="30" width="6" height="20" fill="#1C1C1C"/><rect x="66" y="36" width="20" height="8" rx="3" fill="#6b5236"/>' +
+  '<rect x="92" y="18" width="24" height="44" rx="4" fill="#efe2b6" stroke="#1C1C1C" stroke-width="2"/><line x1="97" y1="28" x2="111" y2="28" stroke="#6b5a35"/><line x1="97" y1="36" x2="111" y2="36" stroke="#6b5a35"/><line x1="97" y1="44" x2="111" y2="44" stroke="#6b5a35"/></svg>';
+function startView() {
+  const name = h("input", { type: "text", "aria-label": "Vorname (freiwillig)", placeholder: "Vorname (freiwillig)", autocomplete: "off" }); name.value = st.name || ""; name.oninput = () => { st.name = name.value; save(); };
+  return [h("div", { class: "start" },
+    h("div", { class: "l" }, h("p", { style: "color:var(--gold);letter-spacing:.16em;font-weight:700;font-size:.85rem;margin:0", text: "GPG 8aM · WEIMARER REPUBLIK" }), h("h1", { text: CONTENT.titel }), h("div", { class: "linien" }), h("div", { class: "deko" })),
+    h("div", { class: "r" }, h("p", { style: "font-size:1.4rem;font-weight:700", text: CONTENT.satz }), name,
+      h("button", { class: "btn primary", type: "button", style: "align-self:flex-start", onclick: () => geh(SCHRITTE[0].id) }, "Start ›"))),
+    h("div", { class: "karte creme bruecke" }, h("div", { html: DOLCH }), h("p", { style: "margin:0;font-size:1.2rem;font-weight:700", text: CONTENT.bruecke }))];
+}
+function ergebnisView() {
+  const urkunde = h("div", { class: "urkunde" }, h("p", { style: "letter-spacing:.2em;font-weight:700;color:var(--grau);margin:0", text: "URKUNDE" }), h("h1", { text: "Mission erfüllt" }),
+    st.name ? h("p", { style: "font-size:1.5rem;font-weight:700", text: st.name }) : null,
+    h("div", { class: "stempel", style: "margin:10px 0" }, SCHRITTE.map(x => h("span", { class: st.fertig[x.id] ? "da" : "", text: st.fertig[x.id] ? x.stempel : "" }))),
+    h("p", { style: "font-size:1.3rem;font-weight:700", text: "★ " + punkte() + " Punkte" }));
+  const bonusFrei = st.fertig.urteil || LEHRER;
+  return [urkunde, h("div", { class: "karte" }, h("h2", { text: "Steckbrief" }), steckbrief(true)),
+    h("div", { class: "karte creme" }, h("h2", { text: "Merke" }), h("div", { class: "merk" }, CONTENT.merk.map(m => h("div", { html: m })))),
+    h("div", { class: "reihe", style: "justify-content:center" },
+      bonusFrei ? h("button", { class: "btn gold", type: "button", onclick: () => geh("bonus") }, "Bonus") : null,
+      h("button", { class: "btn", type: "button", onclick: neuStart }, "Neu starten"))];
+}
+function bonusView() {
+  const B = CONTENT.bonus;
+  return [h("div", { class: "karte" }, vorlesen("Bonus. Wer profitierte von der Inflation?"), h("div", { class: "stkopf" }, h("div", { class: "nr", style: "background:var(--gold);color:var(--schwarz)", text: "+" }), h("h1", { text: "Wer profitierte?" })),
+    h("p", { class: "muted", text: "👆 Aufdecken." }),
+    h("div", { class: "bonuskarten" }, B.map((b, i) => h("button", { type: "button", class: st.bonus[i] || LEHRER ? "auf" : "", onclick: () => { st.bonus[i] = true; done(); } }, st.bonus[i] || LEHRER ? b : "?"))),
+    h("div", { class: "weiter" }, h("button", { class: "btn primary", type: "button", onclick: () => geh("ergebnis") }, "Zum Ergebnis ›")))];
+}
+function neuStart() { if (confirm("Wirklich neu starten?")) { st = fresh(); try { localStorage.removeItem(KEY); } catch (e) {} geh("start"); } }
+
+/* =====================================================================
+   Gerüst
+   ===================================================================== */
+function freiBis() { let i = 0; while (i < SCHRITTE.length && st.fertig[SCHRITTE[i].id]) i++; return i; }   // erste offene Station
+function geh(ziel) { filmTimer.forEach(clearTimeout); filmTimer = []; try { speechSynthesis && speechSynthesis.cancel(); } catch (e) {} st.seite = ziel; st.menue = false; wahl = null; save(); render(); window.scrollTo(0, 0); }
+function menue() {
+  const ersteL2 = SCHRITTE.find(s => s.level === 2).id, frei = freiBis();
+  const l2frei = LEHRER || SCHRITTE.findIndex(s => s.id === ersteL2) <= frei;
+  return h("div", { class: "menue" }, h("button", { type: "button", "aria-label": "Menü", onclick: ev => { ev.stopPropagation(); st.menue = !st.menue; render(); } }, "☰"),
+    st.menue ? h("div", { class: "liste" },
+      h("button", { type: "button", onclick: () => geh("brot") }, "Level 1: Geld"),
+      h("button", { type: "button", disabled: !l2frei, style: l2frei ? "" : "opacity:.4", onclick: () => { if (l2frei) geh(ersteL2); } }, "Level 2: Putsch"),
+      LEHRER ? SCHRITTE.map(s => h("button", { type: "button", onclick: () => geh(s.id) }, s.nr + " " + s.titel)) : null,
+      h("button", { type: "button", onclick: () => geh("ergebnis") }, "Ergebnis"),
+      h("button", { type: "button", onclick: neuStart }, "Neu starten")) : null);
+}
+function render() {
+  try { zeichne(); } catch (e) {
+    console.error(e); $app.innerHTML = "";
+    $app.append(h("div", { class: "karte", style: "margin-top:24px;text-align:center" }, h("h2", { text: "Gespeicherter Stand passt nicht." }),
+      h("button", { class: "btn primary", type: "button", onclick: () => { st = fresh(); try { localStorage.removeItem(KEY); } catch (e2) {} render(); } }, "Neu starten")));
+  }
+}
+function zeichne() {
+  const y = window.scrollY; $app.innerHTML = ""; $pop.style.display = "none";
+  if (st.seite !== "start") {
+    const neu = st.neuStempel; st.neuStempel = null;
+    $app.append(h("div", { class: "kopf" }, h("span", { class: "titel", text: CONTENT.titel }),
+      h("div", { class: "stempel", "aria-label": "Stempel" }, SCHRITTE.map(s => h("span", { class: (st.fertig[s.id] ? "da" : "") + (neu === s.id ? " neu" : ""), title: s.titel, text: st.fertig[s.id] ? s.stempel : "" }))),
+      menue()));
+    if (neu) save();
+  }
+  const s = SCHRITTE.find(x => x.id === st.seite);
+  if (s && !LEHRER && SCHRITTE.indexOf(s) > freiBis()) { st.seite = SCHRITTE[freiBis()].id; return zeichne(); }   // noch gesperrt
+  const VIEW = { brot: brotView, presse: presseView, kette: ketteView, zahltag: zahltagView, sort: sortView, rente: renteView, plan: planView, steck: steckView, nov: novView, urteil: urteilView, finale: finaleView, quiz: quizView };
+  const inhalt = st.seite === "start" ? startView() : st.seite === "ergebnis" ? ergebnisView() : st.seite === "bonus" ? bonusView() : VIEW[s.id](s);
+  inhalt.forEach(x => $app.append(x));
+  if (st.neuStempel) { save(); setTimeout(render, 0); }   // Stempel kam beim Zeichnen dazu: Kopf neu zeichnen
+  window.scrollTo(0, y);
+}
+render();
+</script>
+</body>
+</html>
