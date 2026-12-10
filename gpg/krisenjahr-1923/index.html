@@ -198,7 +198,9 @@
 
   /* Stadtplan */
   .plan { position: relative; max-width: 760px; margin: 0 auto; border: 2px solid var(--linie); border-radius: 14px; overflow: hidden; }
-  .plan img { width: 100%; height: auto; display: block; }
+  .plan { background: #fff; }
+  .plan img { width: 100%; height: auto; display: block; opacity: .42; filter: grayscale(.35); }   /* Karte blass: Bezirksnamen treten zurück */
+  .plan .pin path { filter: drop-shadow(0 3px 4px rgba(0,0,0,.45)); }
   .plan svg.ueber { position: absolute; inset: 0; width: 100%; height: 100%; }
   .plan .quelle { position: absolute; right: 6px; bottom: 4px; font-size: .65rem; background: rgba(255,255,255,.85); padding: 1px 6px; border-radius: 4px; }
   .pin { cursor: pointer; }
@@ -326,11 +328,11 @@ const CONTENT = {
   /* ---------- Level 2 ---------- */
   putschErkl: ["Im Jahr 1923 waren viele Menschen arm und wütend. Das wollte Adolf Hitler ausnutzen.", "Er war Chef der NSDAP, einer kleinen rechtsextremen Partei in München. Er wollte die Republik stürzen."],
   plan: [   // x, y: Lage des Pins auf dem Stadtplan in Prozent
-    { x: 74.2, y: 70.7, zeit: "8. Nov. 1923, abends", ort: "Bürgerbräukeller", film: "keller",
+    { x: 74.2, y: 70.7, lab: "unten", zeit: "8. Nov. 1923, abends", ort: "Bürgerbräukeller", film: "keller",
       text: ["Im Bürgerbräukeller, einem großen Bierkeller, sprechen wichtige Politiker aus Bayern vor vielen Zuhörern.", "Hitler stürmt mit bewaffneten Anhängern in den Saal. Er schießt in die Decke und erklärt die Regierung für abgesetzt."] },
     { x: 7, y: 12, zeit: "In der Nacht", ort: "In der Nacht", name: "Ellen Ammann", mutig: true,   // ohne festen Ort: Pin in der Ecke
       text: ["Ellen Ammann ist Abgeordnete im bayerischen Landtag.", "Sie erfährt vom Putsch und organisiert noch in der Nacht den Widerstand: Sie warnt Regierungsmitglieder, damit sie sich gegen Hitler wehren können."] },
-    { x: 61.7, y: 63.7, zeit: "9. Nov. 1923, gegen Mittag", ort: "Ludwigsbrücke", film: "marsch",
+    { x: 61.7, y: 63.7, lab: "links", zeit: "9. Nov. 1923, gegen Mittag", ort: "Ludwigsbrücke", film: "marsch",
       text: ["Am nächsten Morgen marschieren Hitler und seine Anhänger bewaffnet über die Ludwigsbrücke in die Innenstadt.", "Hitler hofft, dass sich die Armee (Reichswehr) ihm anschließt. Doch die Armee hilft ihm nicht."] },
     { x: 47.5, y: 26.5, zeit: "9. Nov. 1923, mittags", ort: "Feldherrnhalle", folge: true,
       text: ["An der Feldherrnhalle stoppt die bayerische Polizei den Marsch. Es kommt zu einem Schusswechsel.", "20 Menschen sterben: 15 Nationalsozialisten, 4 Polizisten und ein Unbeteiligter. Der Putsch ist gescheitert."] }
@@ -780,7 +782,8 @@ function planView(s) {
   let s2 = "";
   CONTENT.orte.forEach(([n, x, y]) => { s2 += '<circle cx="' + x * 9 + '" cy="' + y * 6.9 + '" r="8" fill="#1C1C1C" stroke="#fff" stroke-width="3"/><text x="' + (x * 9 + 14) + '" y="' + (y * 6.9 + 8) + '" font-size="27" font-weight="700" fill="#1C1C1C" stroke="#fff" stroke-width="5" paint-order="stroke">' + n + "</text>"; });
   P.forEach((p, i) => { const x = p.x * 9, y = p.y * 6.9, frei = i <= st.plan || LEHRER, aktiv = st.planAuf === i;
-    if (p.ort) s2 += '<text x="' + (x + 30) + '" y="' + (y + 8) + '" font-size="27" font-weight="700" fill="#1C1C1C" stroke="#fff" stroke-width="5" paint-order="stroke">' + p.ort + "</text>";
+    const lx = p.lab === "unten" ? x : p.lab === "links" ? x - 30 : x + 30, ly = p.lab === "unten" ? y + 34 : y + 8, la = p.lab === "unten" ? "middle" : p.lab === "links" ? "end" : "start";
+    if (p.ort) s2 += '<text x="' + lx + '" y="' + ly + '" text-anchor="' + la + '" font-size="27" font-weight="700" fill="#1C1C1C" stroke="#fff" stroke-width="5" paint-order="stroke">' + p.ort + "</text>";
     s2 += '<g class="pin' + (frei ? "" : " zu") + '" data-pin="' + i + '"><circle cx="' + x + '" cy="' + (y - 32) + '" r="44" fill="transparent"/>' +
       '<path d="M' + x + ' ' + y + ' l-21 -34 a25 25 0 1 1 42 0 z" fill="' + (aktiv ? "#C9A227" : i < st.plan ? "#1C1C1C" : "#B7352D") + '" stroke="#fff" stroke-width="3"/><text x="' + x + '" y="' + (y - 33) + '" text-anchor="middle" font-size="26" font-weight="700" fill="#fff">' + (i < st.plan ? "✓" : i + 1) + "</text></g>"; });
   pins.innerHTML = s2; plan.append(pins, h("div", { class: "quelle", text: CONTENT.kartenquelle }));
