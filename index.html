@@ -49,6 +49,10 @@
   h2:nth-of-type(3n+2) { background: var(--purple-t); border-color: var(--purple); }
   h2:nth-of-type(3n) { background: var(--green-t); border-color: var(--green); }
 
+  h3 { margin: 18px 0 10px; font-size: 1.05rem; display: flex; align-items: center; gap: 12px; }
+  h3::after { content: ""; flex: 1; border-top: 2px dashed color-mix(in srgb, var(--muted) 40%, transparent); }
+  h2 + h3 { margin-top: 0; }
+
   .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 16px; }
   a.app {
     --c: var(--blue); --t: var(--blue-t);
@@ -101,6 +105,37 @@
   </div>
 
   <h2>GPG</h2>
+
+  <!-- Neue GPG-Apps in das Raster ihrer Klassenstufe einsortieren -->
+  <h3>Klasse 7M</h3>
+  <div class="grid">
+    <a class="app" href="gpg/gruppenpuzzle-franzoesische-revolution/">
+      <b>🧩 Gruppenpuzzle: Vor der Französischen Revolution</b>
+      <span>Experten- und Stammgruppe mit Gruppenblatt</span>
+    </a>
+    <a class="app" href="gpg/gruppenpuzzle-1789/">
+      <b>🏰 Gruppenpuzzle: Der Sturm bricht los 1789</b>
+      <span>Versailles, Ballhausschwur, Bastille, Land – mit Zeitstrahl</span>
+    </a>
+    <a class="app" href="gpg/gruppenpuzzle-republik/">
+      <b>⚖️ Gruppenpuzzle: Von der Monarchie zur Republik</b>
+      <span>Revolution und Krieg, der König wird angeklagt, die Jakobiner – mit Zeitstrahl</span>
+    </a>
+    <a class="app" href="gpg/revolution-1789-1989/">
+      <b>🧱 Zwei Revolutionen: 1789 und 1989</b>
+      <span>Rückblick 1789, Lupe, Karte, Texte und Vergleich – Einzelarbeit</span>
+    </a>
+  </div>
+
+  <h3>Klasse 8M</h3>
+  <div class="grid">
+    <a class="app" href="gpg/weimarer-verfassung/">
+      <b>📜 Die Verfassung von 1919</b>
+      <span>Weimarer Verfassung bauen, erkunden und beurteilen – Einzelarbeit</span>
+    </a>
+  </div>
+
+  <h3>Für alle Klassen</h3>
   <div class="grid">
     <a class="app" href="gpg/geschichts-duell/">
       <b>🏛️ Geschichts-Duell</b>
@@ -109,26 +144,6 @@
     <a class="app" href="gpg/buzzer/">
       <b>🔔 Buzzer</b>
       <span>Team wählen, buzzern: jedes Team hat einen eigenen Klang</span>
-    </a>
-    <a class="app" href="gpg/gruppenpuzzle-franzoesische-revolution/">
-      <b>🧩 Gruppenpuzzle: Vor der Französischen Revolution</b>
-      <span>Klasse 7M: Experten- und Stammgruppe mit Gruppenblatt</span>
-    </a>
-    <a class="app" href="gpg/gruppenpuzzle-1789/">
-      <b>🏰 Gruppenpuzzle: Der Sturm bricht los 1789</b>
-      <span>Klasse 7M: Versailles, Ballhausschwur, Bastille, Land – mit Zeitstrahl</span>
-    </a>
-    <a class="app" href="gpg/gruppenpuzzle-republik/">
-      <b>⚖️ Gruppenpuzzle: Von der Monarchie zur Republik</b>
-      <span>Klasse 7M: Revolution und Krieg, der König wird angeklagt, die Jakobiner – mit Zeitstrahl</span>
-    </a>
-    <a class="app" href="gpg/weimarer-verfassung/">
-      <b>📜 Die Verfassung von 1919</b>
-      <span>Klasse 8M: Weimarer Verfassung bauen, erkunden und beurteilen – Einzelarbeit</span>
-    </a>
-    <a class="app" href="gpg/revolution-1789-1989/">
-      <b>🧱 Zwei Revolutionen: 1789 und 1989</b>
-      <span>Klasse 7M: Rückblick 1789, Lupe, Karte, Texte und Vergleich – Einzelarbeit</span>
     </a>
   </div>
   <h2>WiB</h2>
